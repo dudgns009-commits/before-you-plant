@@ -1,0 +1,15 @@
+# dependencies
+/node_modules
+/.next
+/out
+
+# local env — API 키는 절대 저장소에 올리지 않습니다
+.env
+.env.local
+.env.*.local
+
+# build / system
+next-env.d.ts.bak
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*

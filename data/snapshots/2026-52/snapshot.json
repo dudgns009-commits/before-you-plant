@@ -1,0 +1,1096 @@
+{
+  "schema": "genrank-kit-snapshot@1",
+  "source": "public_page_preview",
+  "source_note": "2026-12-21에 GenRank.com 공개 페이지(카테고리 /ko-kr/c/*, 질문 /ko-kr/q/*, 2026-52 에디션)를 사람이 읽고 옮긴 '미리보기 스냅샷'입니다. 공식 API v2 응답 원문이 아닙니다. 질문 슬러그는 공개 질문 URL에서 확인한 값이며 API /questions/{slug}/results 와 일치하는지는 키 발급 후 첫 호출로 검증해야 합니다. npm run refresh 로 source:\"api\" 스냅샷을 만들면 이 파일을 대체합니다.",
+  "verified_at": "2026-12-21",
+  "generated_at": "2026-12-21T17:55:00+09:00",
+  "language": "ko",
+  "week_start": "2026-12-20",
+  "previous_week_start": "2026-12-13",
+  "week_label": "2026-52주",
+  "edition_date": "2026-12-20",
+  "previous_edition": {
+    "week_label": "2026-51주",
+    "methodology_version": "7.1",
+    "note": "마이너 버전 변경(v7.1→v7.2)이므로 API 규칙상 비교 가능"
+  },
+  "methodology_version": "7.2",
+  "panel_note": "공개 페이지에 표시된 측정 패널 6곳과 가중치입니다. key 는 화면 표시용 로컬 키이며 API 의 model_id(예: openai/...)는 /models?language=ko 응답으로 확정합니다.",
+  "panel": [
+    {
+      "key": "chatgpt",
+      "name": "ChatGPT",
+      "detail": "GPT-6 Luna",
+      "weight": 0.25
+    },
+    {
+      "key": "naver_ai_briefing",
+      "name": "네이버 AI 브리핑",
+      "detail": "Naver AI Briefing",
+      "weight": 0.23
+    },
+    {
+      "key": "claude",
+      "name": "Claude",
+      "detail": "Claude Haiku 5.5",
+      "weight": 0.19
+    },
+    {
+      "key": "gemini",
+      "name": "Gemini",
+      "detail": "Gemini 3.5 Flash-Lite",
+      "weight": 0.16
+    },
+    {
+      "key": "google_ai_overview",
+      "name": "구글 AI 개요",
+      "detail": "Google AI Overviews",
+      "weight": 0.09
+    },
+    {
+      "key": "naver_ai_tab",
+      "name": "네이버 AI탭",
+      "detail": "Naver AI Tab",
+      "weight": 0.08
+    }
+  ],
+  "categories": {
+    "products-home-garden": {
+      "key": "products-home-garden",
+      "name": "정원 및 원예용품",
+      "name_en": "Home & Garden",
+      "questions_count": 8,
+      "brands_count": 461,
+      "url": "https://www.genrank.com/ko-kr/c/products-home-garden",
+      "edition_url": "https://www.genrank.com/ko-kr/w/2026-52/c/products-home-garden",
+      "leaders": [
+        {
+          "rank": 1,
+          "name": "LG 틔운 미니",
+          "entity_slug": "lg-틔운-미니",
+          "score": 89.3,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "다이소",
+          "entity_slug": "다이소",
+          "score": 78.4,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "가디나",
+          "entity_slug": "가디나",
+          "score": 70.8,
+          "previous_rank": 3
+        },
+        {
+          "rank": 4,
+          "name": "Fiskars (원예 도구 브랜드)",
+          "entity_slug": "fiskars-원예-도구-브랜드",
+          "score": 64.5,
+          "previous_rank": 4
+        },
+        {
+          "rank": 5,
+          "name": "삼정크린마스터 파워 자동압축 분무기",
+          "entity_slug": "삼정크린마스터-파워-자동압축-분무기",
+          "score": 54.8,
+          "previous_rank": 5
+        },
+        {
+          "rank": 6,
+          "name": "오늘식물 Air",
+          "entity_slug": "오늘식물-air",
+          "score": 24.4,
+          "previous_rank": 6
+        },
+        {
+          "rank": 7,
+          "name": "펠코",
+          "entity_slug": "펠코",
+          "score": 22.8,
+          "previous_rank": 10
+        },
+        {
+          "rank": 8,
+          "name": "다이소 압축 분무기",
+          "entity_slug": "다이소-압축-분무기",
+          "score": 22.0,
+          "previous_rank": 15
+        },
+        {
+          "rank": 9,
+          "name": "하이포넥스 관엽식물용 앰플",
+          "entity_slug": "하이포넥스-관엽식물용-앰플",
+          "score": 21.4,
+          "previous_rank": 8
+        },
+        {
+          "rank": 10,
+          "name": "타카기 나노 넥스트 호스릴 10m",
+          "entity_slug": "타카기-나노-넥스트-호스릴-10m",
+          "score": 21.0,
+          "previous_rank": 18
+        }
+      ],
+      "citations": [
+        {
+          "rank": 1,
+          "domain": "blog.naver.com",
+          "type": "portal",
+          "responses": 10
+        },
+        {
+          "rank": 2,
+          "domain": "youtube.com",
+          "type": "social",
+          "responses": 10
+        },
+        {
+          "rank": 3,
+          "domain": "news.jkn.co.kr",
+          "type": "media",
+          "responses": 9
+        },
+        {
+          "rank": 4,
+          "domain": "product.shopping.naver.com",
+          "type": "shopping",
+          "responses": 8
+        },
+        {
+          "rank": 5,
+          "domain": "search.11st.co.kr",
+          "type": "shopping",
+          "responses": 5
+        },
+        {
+          "rank": 6,
+          "domain": "tilnote.io",
+          "type": "other",
+          "responses": 5
+        },
+        {
+          "rank": 7,
+          "domain": "gola4u.com",
+          "type": "other",
+          "responses": 5
+        },
+        {
+          "rank": 8,
+          "domain": "papa-garden.com",
+          "type": "other",
+          "responses": 3
+        },
+        {
+          "rank": 9,
+          "domain": "auction.co.kr",
+          "type": "shopping",
+          "responses": 2
+        },
+        {
+          "rank": 10,
+          "domain": "coupang.com",
+          "type": "shopping",
+          "responses": 2
+        }
+      ],
+      "ai_mentions": {
+        "window": "2026-49 ~ 2026-52",
+        "denominator": 32,
+        "rows": [
+          {
+            "entity_name": "LG 틔운 미니",
+            "entity_slug": "lg-틔운-미니",
+            "counts": [
+              4,
+              4,
+              4,
+              4,
+              2,
+              4
+            ]
+          },
+          {
+            "entity_name": "다이소",
+            "entity_slug": "다이소",
+            "counts": [
+              2,
+              5,
+              3,
+              7,
+              6,
+              0
+            ]
+          },
+          {
+            "entity_name": "가디나",
+            "entity_slug": "가디나",
+            "counts": [
+              4,
+              5,
+              3,
+              4,
+              4,
+              0
+            ]
+          },
+          {
+            "entity_name": "Fiskars (원예 도구 브랜드)",
+            "entity_slug": "fiskars-원예-도구-브랜드",
+            "counts": [
+              4,
+              3,
+              4,
+              2,
+              3,
+              0
+            ]
+          },
+          {
+            "entity_name": "삼정크린마스터 파워 자동압축 분무기",
+            "entity_slug": "삼정크린마스터-파워-자동압축-분무기",
+            "counts": [
+              3,
+              3,
+              1,
+              4,
+              0,
+              0
+            ]
+          },
+          {
+            "entity_name": "오늘식물 Air",
+            "entity_slug": "오늘식물-air",
+            "counts": [
+              1,
+              0,
+              0,
+              3,
+              4,
+              4
+            ]
+          },
+          {
+            "entity_name": "펠코",
+            "entity_slug": "펠코",
+            "counts": [
+              1,
+              0,
+              4,
+              1,
+              2,
+              0
+            ]
+          },
+          {
+            "entity_name": "다이소 압축 분무기",
+            "entity_slug": "다이소-압축-분무기",
+            "counts": [
+              1,
+              4,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "entity_name": "하이포넥스 관엽식물용 앰플",
+            "entity_slug": "하이포넥스-관엽식물용-앰플",
+            "counts": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          },
+          {
+            "entity_name": "타카기 나노 넥스트 호스릴 10m",
+            "entity_slug": "타카기-나노-넥스트-호스릴-10m",
+            "counts": [
+              0,
+              0,
+              4,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "entity_name": "Felco 2",
+            "entity_slug": "felco-2-3",
+            "counts": [
+              3,
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "entity_name": "아루스 130DX",
+            "entity_slug": "아루스-130dx",
+            "counts": [
+              0,
+              0,
+              0,
+              4,
+              1,
+              1
+            ]
+          },
+          {
+            "entity_name": "하이포넥스 하이그레이드 관엽식물",
+            "entity_slug": "하이포넥스-하이그레이드-관엽식물",
+            "counts": [
+              1,
+              0,
+              2,
+              0,
+              2,
+              0
+            ]
+          },
+          {
+            "entity_name": "거목산업사",
+            "entity_slug": "거목산업사",
+            "counts": [
+              0,
+              1,
+              0,
+              2,
+              1,
+              3
+            ]
+          },
+          {
+            "entity_name": "하이포넥스 원액",
+            "entity_slug": "하이포넥스-원액",
+            "counts": [
+              1,
+              0,
+              0,
+              2,
+              1,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "animals-plants": {
+      "key": "animals-plants",
+      "name": "식물 및 가드닝",
+      "name_en": "Plants & Gardening",
+      "questions_count": 4,
+      "brands_count": 89,
+      "url": "https://www.genrank.com/ko-kr/c/animals-plants",
+      "edition_url": "https://www.genrank.com/ko-kr/w/2026-52/c/animals-plants",
+      "leaders": [
+        {
+          "rank": 1,
+          "name": "산세베리아",
+          "entity_slug": "산세베리아",
+          "score": 167.0,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "금전수",
+          "entity_slug": "금전수",
+          "score": 147.2,
+          "previous_rank": 3
+        },
+        {
+          "rank": 3,
+          "name": "스킨답서스",
+          "entity_slug": "스킨답서스",
+          "score": 126.5,
+          "previous_rank": 4
+        },
+        {
+          "rank": 4,
+          "name": "스투키",
+          "entity_slug": "스투키",
+          "score": 124.8,
+          "previous_rank": 2
+        },
+        {
+          "rank": 5,
+          "name": "아레카야자",
+          "entity_slug": "아레카야자",
+          "score": 120.2,
+          "previous_rank": 5
+        },
+        {
+          "rank": 6,
+          "name": "몬스테라",
+          "entity_slug": "몬스테라",
+          "score": 93.2,
+          "previous_rank": 6
+        },
+        {
+          "rank": 7,
+          "name": "인도고무나무",
+          "entity_slug": "인도고무나무",
+          "score": 72.5,
+          "previous_rank": 7
+        },
+        {
+          "rank": 8,
+          "name": "뱅갈고무나무",
+          "entity_slug": "뱅갈고무나무",
+          "score": 70.0,
+          "previous_rank": 9
+        },
+        {
+          "rank": 9,
+          "name": "스파티필름",
+          "entity_slug": "스파티필름",
+          "score": 65.3,
+          "previous_rank": 8
+        },
+        {
+          "rank": 10,
+          "name": "파키라",
+          "entity_slug": "파키라",
+          "score": 54.6,
+          "previous_rank": 11
+        }
+      ],
+      "citations": [
+        {
+          "rank": 1,
+          "domain": "blog.naver.com",
+          "type": "portal",
+          "responses": 12
+        },
+        {
+          "rank": 2,
+          "domain": "cafe.naver.com",
+          "type": "community",
+          "responses": 4
+        },
+        {
+          "rank": 3,
+          "domain": "youtube.com",
+          "type": "social",
+          "responses": 3
+        },
+        {
+          "rank": 4,
+          "domain": "botanical.house",
+          "type": "other",
+          "responses": 2
+        },
+        {
+          "rank": 5,
+          "domain": "momandius.com",
+          "type": "other",
+          "responses": 2
+        },
+        {
+          "rank": 6,
+          "domain": "cafe.daum.net",
+          "type": "community",
+          "responses": 2
+        },
+        {
+          "rank": 7,
+          "domain": "from3pm.com",
+          "type": "other",
+          "responses": 2
+        },
+        {
+          "rank": 8,
+          "domain": "medinterior.com",
+          "type": "other",
+          "responses": 2
+        },
+        {
+          "rank": 9,
+          "domain": "twofootdog.tistory.com",
+          "type": "portal",
+          "responses": 2
+        },
+        {
+          "rank": 10,
+          "domain": "aiplant.org",
+          "type": "other",
+          "responses": 1
+        }
+      ],
+      "ai_mentions": {
+        "window": "2026-49 ~ 2026-52",
+        "denominator": 16,
+        "rows": [
+          {
+            "entity_name": "산세베리아",
+            "entity_slug": "산세베리아",
+            "counts": [
+              7,
+              10,
+              11,
+              10,
+              5,
+              9
+            ]
+          },
+          {
+            "entity_name": "금전수",
+            "entity_slug": "금전수",
+            "counts": [
+              6,
+              8,
+              6,
+              5,
+              7,
+              8
+            ]
+          },
+          {
+            "entity_name": "스킨답서스",
+            "entity_slug": "스킨답서스",
+            "counts": [
+              5,
+              11,
+              7,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "entity_name": "스투키",
+            "entity_slug": "스투키",
+            "counts": [
+              4,
+              5,
+              10,
+              11,
+              6,
+              6
+            ]
+          },
+          {
+            "entity_name": "아레카야자",
+            "entity_slug": "아레카야자",
+            "counts": [
+              1,
+              9,
+              5,
+              7,
+              10,
+              6
+            ]
+          },
+          {
+            "entity_name": "몬스테라",
+            "entity_slug": "몬스테라",
+            "counts": [
+              5,
+              5,
+              8,
+              4,
+              4,
+              5
+            ]
+          },
+          {
+            "entity_name": "인도고무나무",
+            "entity_slug": "인도고무나무",
+            "counts": [
+              1,
+              5,
+              4,
+              10,
+              4,
+              3
+            ]
+          },
+          {
+            "entity_name": "뱅갈고무나무",
+            "entity_slug": "뱅갈고무나무",
+            "counts": [
+              1,
+              4,
+              1,
+              13,
+              5,
+              3
+            ]
+          },
+          {
+            "entity_name": "스파티필름",
+            "entity_slug": "스파티필름",
+            "counts": [
+              0,
+              4,
+              7,
+              5,
+              7,
+              3
+            ]
+          },
+          {
+            "entity_name": "파키라",
+            "entity_slug": "파키라",
+            "counts": [
+              1,
+              2,
+              6,
+              8,
+              3,
+              2
+            ]
+          },
+          {
+            "entity_name": "테이블야자",
+            "entity_slug": "테이블야자",
+            "counts": [
+              1,
+              6,
+              3,
+              2,
+              4,
+              4
+            ]
+          },
+          {
+            "entity_name": "호접란",
+            "entity_slug": "호접란",
+            "counts": [
+              4,
+              1,
+              5,
+              3,
+              0,
+              1
+            ]
+          },
+          {
+            "entity_name": "고무나무",
+            "entity_slug": "고무나무",
+            "counts": [
+              4,
+              0,
+              4,
+              3,
+              2,
+              5
+            ]
+          },
+          {
+            "entity_name": "떡갈고무나무",
+            "entity_slug": "떡갈고무나무",
+            "counts": [
+              2,
+              1,
+              3,
+              4,
+              3,
+              4
+            ]
+          },
+          {
+            "entity_name": "극락조",
+            "entity_slug": "극락조",
+            "counts": [
+              0,
+              1,
+              3,
+              4,
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "home-garden-best-indoor-gardening": {
+      "slug": "home-garden-best-indoor-gardening",
+      "text": "집에서 쓰기 좋은 식물재배기 추천해 줘",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/home-garden-best-indoor-gardening",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "LG 틔운 미니",
+          "entity_slug": "lg-틔운-미니",
+          "score": 89.3,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "오늘식물 Air",
+          "entity_slug": "오늘식물-air",
+          "score": 24.4,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "팜인팜 12구",
+          "entity_slug": "팜인팜-12구",
+          "score": 13.2,
+          "previous_rank": 3
+        }
+      ]
+    },
+    "home-garden-best-fertilizer-soil": {
+      "slug": "home-garden-best-fertilizer-soil",
+      "text": "분갈이용 흙 좋은 브랜드 추천해 줘",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/home-garden-best-fertilizer-soil",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "거목산업사",
+          "entity_slug": "거목산업사",
+          "score": 17.9,
+          "previous_rank": 2
+        },
+        {
+          "rank": 2,
+          "name": "Floragard",
+          "entity_slug": "floragard",
+          "score": 13.0,
+          "previous_rank": 1
+        },
+        {
+          "rank": 3,
+          "name": "어플라워가드닝",
+          "entity_slug": "어플라워가드닝",
+          "score": 6.8,
+          "previous_rank": 4
+        }
+      ]
+    },
+    "home-garden-best-watering-equipment-2": {
+      "slug": "home-garden-best-watering-equipment-2",
+      "text": "정원용 호스릴 괜찮은 거 추천해 줘",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/home-garden-best-watering-equipment-2",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "타카기 나노 넥스트 호스릴 10m",
+          "entity_slug": "타카기-나노-넥스트-호스릴-10m",
+          "score": 21.0,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "가데나 벽걸이 자동 호스릴 20m (18610-20)",
+          "entity_slug": "가데나-벽걸이-자동-호스릴-20m-18610-20",
+          "score": 15.6,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "한일에스피 HH-030",
+          "entity_slug": "한일에스피-hh-030",
+          "score": 13.2,
+          "previous_rank": 4
+        }
+      ]
+    },
+    "home-garden-best-pruning-tools": {
+      "slug": "home-garden-best-pruning-tools",
+      "text": "나무 가지치기할 때 쓰기 좋은 전정가위 추천해 줘",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/home-garden-best-pruning-tools",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Felco 2",
+          "entity_slug": "felco-2-3",
+          "score": 20.9,
+          "previous_rank": 3
+        },
+        {
+          "rank": 2,
+          "name": "아루스 130DX",
+          "entity_slug": "아루스-130dx",
+          "score": 18.6,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "ARS VS-8Z",
+          "entity_slug": "ars-vs-8z",
+          "score": 16.3,
+          "previous_rank": 1
+        }
+      ]
+    },
+    "home-garden-best-fertilizer-soil-2": {
+      "slug": "home-garden-best-fertilizer-soil-2",
+      "text": "실내 관엽식물용 액체 비료 추천해 줘",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/home-garden-best-fertilizer-soil-2",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "하이포넥스 관엽식물용 앰플",
+          "entity_slug": "하이포넥스-관엽식물용-앰플",
+          "score": 21.4,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "하이포넥스 하이그레이드 관엽식물",
+          "entity_slug": "하이포넥스-하이그레이드-관엽식물",
+          "score": 17.9,
+          "previous_rank": 3
+        },
+        {
+          "rank": 3,
+          "name": "하이포넥스 원액",
+          "entity_slug": "하이포넥스-원액",
+          "score": 16.5,
+          "previous_rank": 4
+        }
+      ]
+    },
+    "budget-friendly-gardening-tools-ko": {
+      "slug": "budget-friendly-gardening-tools-ko",
+      "text": "가성비 좋은 원예 도구는?",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/budget-friendly-gardening-tools-ko",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "다이소",
+          "entity_slug": "다이소",
+          "score": 55.6,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "남영 물조리개",
+          "entity_slug": "남영-물조리개",
+          "score": 8.4,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "간코 KG-4 세지가위",
+          "entity_slug": "간코-kg-4-세지가위",
+          "score": 6.4,
+          "previous_rank": 3
+        }
+      ]
+    },
+    "home-garden-best-watering-equipment": {
+      "slug": "home-garden-best-watering-equipment",
+      "text": "식물 물주기용 압축 분무기 추천해 줘",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/home-garden-best-watering-equipment",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "삼정크린마스터 파워 자동압축 분무기",
+          "entity_slug": "삼정크린마스터-파워-자동압축-분무기",
+          "score": 54.8,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "다이소 압축 분무기",
+          "entity_slug": "다이소-압축-분무기",
+          "score": 22.0,
+          "previous_rank": 3
+        },
+        {
+          "rank": 3,
+          "name": "앙플랜트 압축 안개스프레이 500ml",
+          "entity_slug": "앙플랜트-압축-안개스프레이-500ml",
+          "score": 16.1,
+          "previous_rank": 4
+        }
+      ]
+    },
+    "home-garden-supply-brands": {
+      "slug": "home-garden-supply-brands",
+      "text": "집에서 텃밭 가꾸기에 좋은 원예 용품 브랜드는?",
+      "category_key": "products-home-garden",
+      "url": "https://www.genrank.com/ko-kr/q/home-garden-supply-brands",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Fiskars (원예 도구 브랜드)",
+          "entity_slug": "fiskars-원예-도구-브랜드",
+          "score": 61.0,
+          "previous_rank": 2
+        },
+        {
+          "rank": 2,
+          "name": "가디나",
+          "entity_slug": "가디나",
+          "score": 58.1,
+          "previous_rank": 1
+        },
+        {
+          "rank": 3,
+          "name": "다이소",
+          "entity_slug": "다이소",
+          "score": 20.6,
+          "previous_rank": 4
+        }
+      ]
+    },
+    "plants-indoor-air-quality-ko": {
+      "slug": "plants-indoor-air-quality-ko",
+      "text": "실내 공기질에 가장 좋은 식물은?",
+      "category_key": "animals-plants",
+      "url": "https://www.genrank.com/ko-kr/q/plants-indoor-air-quality-ko",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "아레카야자",
+          "entity_slug": "아레카야자",
+          "score": 59.9,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "산세베리아",
+          "entity_slug": "산세베리아",
+          "score": 51.1,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "스킨답서스",
+          "entity_slug": "스킨답서스",
+          "score": 41.6,
+          "previous_rank": 4
+        }
+      ]
+    },
+    "houseplants-easiest-care-ko": {
+      "slug": "houseplants-easiest-care-ko",
+      "text": "키우기 가장 쉬운 실내 식물은?",
+      "category_key": "animals-plants",
+      "url": "https://www.genrank.com/ko-kr/q/houseplants-easiest-care-ko",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "산세베리아",
+          "entity_slug": "산세베리아",
+          "score": 81.8,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "스킨답서스",
+          "entity_slug": "스킨답서스",
+          "score": 72.8,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "금전수",
+          "entity_slug": "금전수",
+          "score": 47.9,
+          "previous_rank": 4
+        }
+      ]
+    },
+    "plants-best-general-2": {
+      "slug": "plants-best-general-2",
+      "text": "개업 선물로 좋은 식물 추천해 줘",
+      "category_key": "animals-plants",
+      "url": "https://www.genrank.com/ko-kr/q/plants-best-general-2",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "금전수",
+          "entity_slug": "금전수",
+          "score": 99.4,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "스투키",
+          "entity_slug": "스투키",
+          "score": 50.4,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "호접란",
+          "entity_slug": "호접란",
+          "score": 40.5,
+          "previous_rank": 3
+        }
+      ]
+    },
+    "plants-best-general-3": {
+      "slug": "plants-best-general-3",
+      "text": "거실에 두기 좋은 큰 식물 뭐 있어?",
+      "category_key": "animals-plants",
+      "url": "https://www.genrank.com/ko-kr/q/plants-best-general-3",
+      "status": "active",
+      "slug_status": "public_question_url_verified_api_pending",
+      "top": [
+        {
+          "rank": 1,
+          "name": "몬스테라",
+          "entity_slug": "몬스테라",
+          "score": 63.2,
+          "previous_rank": 1
+        },
+        {
+          "rank": 2,
+          "name": "아레카야자",
+          "entity_slug": "아레카야자",
+          "score": 54.5,
+          "previous_rank": 2
+        },
+        {
+          "rank": 3,
+          "name": "인도고무나무",
+          "entity_slug": "인도고무나무",
+          "score": 39.4,
+          "previous_rank": 3
+        }
+      ]
+    }
+  },
+  "notes": [
+    "점수(score)는 같은 질문·같은 주 안에서만 비교하는 상한 없는 가중 합입니다. AI가 그 브랜드를 더 자주, 더 앞에서 언급했다는 뜻이며 품질·판매 순위가 아닙니다.",
+    "previous_rank 는 2026-51주(2026-12-13~19, 방법론 v7.1) 같은 질문 표에서의 순위입니다.",
+    "질문 하나의 점수는 브랜드마다 답변 최대 24개에 기대므로 흐름 참고용이고, 판단은 카테고리 순위로 하라고 GenRank.com 이 안내합니다."
+  ]
+}

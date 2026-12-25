@@ -1,0 +1,72 @@
+import type { RankDelta, Snapshot } from './types';
+
+export const GENRANK_ORIGIN = 'https://www.genrank.com';
+
+/** GenRank.com 브랜드(엔티티) 페이지 주소. 공개 페이지의 /ko-kr/e/<slug> 형식을 따른다. */
+export function entityUrl(slug: string): string {
+  return `${GENRANK_ORIGIN}/ko-kr/e/${encodeURIComponent(slug)}`;
+}
+
+export function questionUrl(slug: string): string {
+  return `${GENRANK_ORIGIN}/ko-kr/q/${slug}`;
+}
+
+export function formatScore(score: number): string {
+  return score.toFixed(1);
+}
+
+/** 측정 주 표기: "2026-52주 · 2026-12-20 에디션 · 방법론 v7.2" */
+export function weekLine(snapshot: Snapshot): string {
+  return `${snapshot.week_label} · ${snapshot.edition_date} 에디션 · 방법론 v${snapshot.methodology_version}`;
+}
+
+export function editionDateKo(isoDate: string): string {
+  const [, m, d] = isoDate.split('-');
+  if (!m || !d) return isoDate;
+  return `${Number(m)}월 ${Number(d)}일`;
+}
+
+export function weekStartKo(snapshot: Snapshot): string {
+  const [y, m, day] = snapshot.week_start.split('-');
+  return `${y}년 ${Number(m)}월 ${Number(day)}일`;
+}
+
+/** previous_rank → rank 변화. null 이면 '이번 주 처음 3위 안'. */
+export function rankDelta(previousRank: number | null | undefined, rank: number): RankDelta {
+  if (previousRank === null || previousRank === undefined) {
+    return { kind: 'new', label: '3위 밖 → 진입', ariaLabel: '지난주 3위 밖에서 이번 주 진입' };
+  }
+  if (previousRank === rank) {
+    return { kind: 'same', label: '—', ariaLabel: `지난주와 같은 ${rank}위` };
+  }
+  if (rank < previousRank) {
+    const d = previousRank - rank;
+    return { kind: 'up', label: `▲${d}`, ariaLabel: `지난주 ${previousRank}위에서 ${d}계단 올라 ${rank}위` };
+  }
+  const d = rank - previousRank;
+  return { kind: 'down', label: `▼${d}`, ariaLabel: `지난주 ${previousRank}위에서 ${d}계단 내려 ${rank}위` };
+}
+
+const SOURCE_TYPE_KO: Record<string, string> = {
+  portal: '포털',
+  social: '소셜',
+  community: '커뮤니티',
+  directory: '디렉터리',
+  shopping: '쇼핑',
+  media: '언론',
+  reference: '참고자료',
+  public: '공공',
+  other: '그 외',
+};
+
+export function sourceTypeKo(type: string): string {
+  return SOURCE_TYPE_KO[type] ?? '그 외';
+}
+
+export function percent(weight: number): string {
+  return `${Math.round(weight * 100)}%`;
+}
+
+export function compactNumber(n: number): string {
+  return n.toLocaleString('ko-KR');
+}

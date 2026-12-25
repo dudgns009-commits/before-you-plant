@@ -1,0 +1,214 @@
+# 심기 전에 — Before You Plant
+
+**무엇을 기를지 고르면, AI 6곳이 추천한 원예 도구만 장바구니에 남습니다.**
+
+작물 · 공간 · 이미 가진 도구 세 가지만 고르면, GenRank.com이 매주 AI 서비스 6곳에 물어본 **원예 질문 12개**의 답으로
+**이번 주 첫 장보기 체크리스트**를 만들어 주는 모바일 중심 SSR 웹앱입니다.
+
+- 출품: **GenRank.com 개발·영상 공모전 2027 — 개발 트랙** (마감 2027-01-11 23:59 KST)
+- 데이터 출처: **GenRank.com** (API v2, 문서 2.12.0) · 화면·카드·문서 모든 곳에 `출처: GenRank.com`
+- 현재 저장소 상태: **2단계 로컬 선제작(2026-12-21)** — 계정 가입·배포·제출 전 단계입니다. API 키가 없어도 공개 페이지에서
+  확인한 미리보기 스냅샷(`data/snapshots/2026-52/snapshot.json`)으로 그대로 동작합니다.
+
+---
+
+## 1. 누가, 언제 여는가
+
+- **누가**: 1월 첫째 주 밤 11시, 씨앗·모종을 주문하기 전날의 첫 텃밭 입문자(대학생·사회초년생, 1인 가구).
+- **지금은**: 쇼핑몰 인기순·리뷰순과 블로그·유튜브 열 곳을 오가며 "흙·분무기·가위·비료를 뭘 사야 하지?"를 검색합니다.
+- **심기 전에는**: 내 작물·공간에 필요한 **4~6칸**만 남기고, 칸마다
+  ① 왜 필요한지 한 줄, ② GenRank.com 질문 원문, ③ AI 6곳의 답에서 상위 3개 브랜드(점수·전주 대비 순위 변화),
+  ④ `GenRank.com에서 이 질문 보기` 원문 링크, ⑤ 측정 주·방법론 버전, ⑥ 그 답이 인용한 출처 상위 5곳을 붙여 줍니다.
+- 체크(샀어요)는 이 기기 저장소에만 남고, **이미지 카드(PNG)** 로 저장·공유할 수 있습니다.
+
+---
+
+## 2. 실행 방법
+
+요구 사항: Node.js 20 이상 (검증: Node 22.12.0 · npm 10.9.0)
+
+```bash
+cd work/contest-remaining-1221/genrank-app
+npm install
+npm run dev          # http://localhost:3000
+# 또는
+npm run build && npm start
+```
+
+검증 스크립트
+
+```bash
+npm run typecheck        # tsc --noEmit
+npm run check:snapshot   # 스냅샷 JSON 모양·개수·주소 형식 검사
+npm run refresh          # GENRANK_API_KEY 가 있을 때만: GenRank.com API v2 → 새 주간 스냅샷
+```
+
+### 환경변수
+
+`.env.example` 을 `.env.local` 로 복사해 씁니다. `.env*` 는 `.gitignore` 에 들어 있습니다.
+
+| 변수 | 필수 | 설명 |
+|---|---|---|
+| `GENRANK_API_KEY` | 선택 | `https://www.genrank.com/api-key` 에서 무료 발급(`grk_…`, 한 번만 보여 줌). **서버 전용** — `NEXT_PUBLIC_` 접두사를 붙이지 않습니다. 값이 없으면 스냅샷만으로 동작합니다. |
+| `NEXT_PUBLIC_SITE_URL` | 배포 후 | 배포 주소(예: `https://simgi-jeone.vercel.app`). canonical·og:image·sitemap 주소에 씁니다. 현재 기본값은 자리표시자입니다. |
+| `GENRANK_SNAPSHOT_WEEK` | 선택 | `YYYY-MM-DD`(week_start). 다른 주 스냅샷을 임시로 읽을 때. |
+
+> **API 키는 절대 저장소·화면·브라우저에 넣지 않습니다.** 이 앱의 모든 GenRank.com 호출은 서버(또는 `scripts/refresh.mjs`)에서만
+> 일어나고, 브라우저는 GenRank.com API 를 직접 부르지 않습니다(문서: CORS 헤더 없음).
+
+---
+
+## 3. 화면과 주소 구조
+
+| 주소 | 렌더 | 내용 |
+|---|---|---|
+| `/` | 정적(SSR) | 첫 화면 한 줄 소개 + **3탭 위저드**(무엇을 → 어디서 → 이미 가진 도구) + 이번 주 측정 요약 + 질문 12개 목록 |
+| `/kit/[crop]/[space]?have=…&budget=1` | SSR | **이번 주 첫 장보기 영수증**: 단계별 항목 4~6칸, GenRank.com 질문·상위 3개·순위 변화·측정 주·원문 링크, 이미 있어요(접힘), 다음에 볼 질문, 인용 출처, 카드 저장/공유 |
+| `/tool/[slug]` | SSG | 질문별 페이지(12개): 상위 브랜드, 전주 대비, 이 질문이 쓰이는 장보기 항목, 인용 출처, 같은 분류 다른 질문, JSON-LD(ItemList·FAQPage) |
+| `/c/[key]` | SSG | 분류 페이지(2개: `products-home-garden` 정원 및 원예용품, `animals-plants` 식물 및 가드닝): 상위 10개 브랜드, 질문별 상위 3개, **AI 서비스별 언급 표**, 자주 인용된 출처 |
+| `/brand/[slug]` | SSR | 브랜드 프로필(스냅샷에 나온 35개 = 질문 상위 31 + 분류 상위에서만 나온 4): 질문별 순위·점수·순위 변화, 분류 순위, AI 서비스별 언급 수, GenRank.com 원문 링크 |
+| `/card/[crop]/[space]` | SSG | 공유 카드 페이지 + `…/image` (1200×630 PNG, `next/og`) |
+| `/og?title=…&sub=…` | 동적 | 페이지별 og:image PNG (1200×630, Pretendard 임베드) |
+| `/about` | 정적 | 이 앱이 데이터를 읽는 법·한계·출처 표기 |
+| `/robots.txt`, `/sitemap.xml` | 정적 | 전체 허용 + 모든 화면 주소(홈·분류·질문·브랜드·장보기 15조합) |
+| `/api/status` | 동적 | 스냅샷 기준 주와, 키가 있으면 `/runs` 로 확인한 최신 완료 주(키 값은 응답에 없음) |
+
+작물 5 × 공간 3 = **15개 장보기 조합**. 같은 작물이라도 공간이 바뀌면 질문이 바뀝니다(마당이면 호스릴, 방 안이면 분무기).
+
+### 원예 질문 12개 ↔ 장보기 항목 매핑
+
+| 질문 슬러그 | 질문 원문 | 장보기 단계 |
+|---|---|---|
+| `home-garden-best-fertilizer-soil` | 분갈이용 흙 좋은 브랜드 추천해 줘 | 흙 |
+| `home-garden-best-watering-equipment` | 식물 물주기용 압축 분무기 추천해 줘 | 물주기(실내) |
+| `home-garden-best-watering-equipment-2` | 정원용 호스릴 괜찮은 거 추천해 줘 | 물주기(마당) |
+| `home-garden-best-pruning-tools` | 나무 가지치기할 때 쓰기 좋은 전정가위 추천해 줘 | 가지치기·수확 |
+| `home-garden-best-fertilizer-soil-2` | 실내 관엽식물용 액체 비료 추천해 줘 | 영양제 |
+| `home-garden-best-indoor-gardening` | 집에서 쓰기 좋은 식물재배기 추천해 줘 | 재배기 |
+| `home-garden-supply-brands` | 집에서 텃밭 가꾸기에 좋은 원예 용품 브랜드는? | 텃밭 용품 |
+| `budget-friendly-gardening-tools-ko` | 가성비 좋은 원예 도구는? | 가성비(토글 시 맨 위) |
+| `houseplants-easiest-care-ko` | 키우기 가장 쉬운 실내 식물은? | 식물 고르기 |
+| `plants-indoor-air-quality-ko` | 실내 공기질에 가장 좋은 식물은? | 식물 고르기 |
+| `plants-best-general-3` | 거실에 두기 좋은 큰 식물 뭐 있어? | 식물 고르기 |
+| `plants-best-general-2` | 개업 선물로 좋은 식물 추천해 줘 | 선물 |
+
+매핑 규칙은 `lib/kit.ts` 의 `planItemIds()` 에 있습니다. 질문 슬러그는 2026-12-21 공개 질문 페이지(`/ko-kr/q/<slug>`)에서
+확인했고, API 키 발급 후 첫 호출로 `/questions/{slug}/results` 와 대조합니다(`slug_status: public_question_url_verified_api_pending`).
+
+---
+
+## 4. 데이터: 스냅샷과 주간 갱신
+
+```
+data/snapshots/current.json               → 지금 읽는 스냅샷 포인터 { current: "2026-52", file: … }
+data/snapshots/2026-52/snapshot.json      → 주간 스냅샷 (화면은 fs 에서만 읽는다 — 방문자 폭증에도 API 호출 0)
+scripts/refresh.mjs                       → API v2 → 스냅샷 갱신 (주 1회)
+scripts/check-snapshot.mjs                → 스냅샷 검사
+```
+
+- **지금 파일은 `source: "public_page_preview"`** — 2026-12-21에 GenRank.com 공개 페이지(카테고리·질문·에디션 페이지)를 사람이 읽고
+  옮긴 미리보기입니다. 값은 공개 페이지에 실제로 표시된 수치(2026-52주 · 2026-12-20 에디션 · 방법론 v7.2, 2026-51주 대비)이고,
+  지어낸 값은 없습니다. 다만 **공식 API 응답 원문은 아니며**, API 키 발급 후 `npm run refresh` 로 `source: "api"` 스냅샷을
+  만들면 같은 화면이 공식 응답으로 바뀝니다.
+- **주 1회 갱신 원칙**: `scripts/refresh.mjs` 는 `/runs?language=ko&scope=national` 이 `completed` 인 가장 최근 주를 찾아,
+  그 주의 분류·질문·인용·매트릭스만 새 스냅샷으로 씁니다. 새 주가 확정되지 않았으면 기존 스냅샷을 유지합니다.
+- **한도 대응**: 대회 등록 키 30/분 · 1,000/일 · 10,000/월(일요일은 기본 한도). 스크립트는 요청 사이 2.2초를 쉬고,
+  429/503 은 `Retry-After`(본문 `retry_after_seconds`)만큼 기다렸다가 다시 보냅니다. `/questions/results` 는 질문 하나를 1건으로
+  셉니다(질문 12개 = 12건).
+- **갱신 실행**(배포 후): 로컬에서 `GENRANK_API_KEY=… npm run refresh` → 바뀐 `data/snapshots/**` 를 커밋하거나,
+  Vercel Cron(또는 GitHub Actions cron)에서 스크립트를 돌리고 결과를 커밋합니다. 키는 배포 환경변수에만 둡니다.
+- **오류 상태**: 질문이 스냅샷에 없으면 "이 질문은 이번 주 공개되지 않았어요" + 같은 분류의 다른 질문 안내(`QuestionDataBlock`),
+  API 오류는 `lib/genrank.ts` 가 `{ ok:false, error:{ code, message, retryAfterSeconds } }` 로 돌려주고 화면은 직전 스냅샷으로 계속
+  동작합니다(하단에 "지난 측정 기준" 표기).
+
+### 쓴 GenRank.com API v2 경로
+
+| 경로 (모두 GET, `Authorization: Bearer grk_…`, `language=ko`) | 쓰는 곳 |
+|---|---|
+| `/runs?scope=national&weeks=4` | 갱신: 최신 `completed` 주 확인 · `/api/status` |
+| `/methodology`, `/models?scope=national` | 방법론 버전, 측정 패널 6곳·가중치 |
+| `/categories/{key}` | 분류 이름·질문 수·브랜드 수 |
+| `/categories/{key}/questions?limit=200` | 질문 슬러그·원문 대조 |
+| `/questions/results?slugs=…` | 질문 12개 결과 일괄(원시 카운트 `cells_4w`) |
+| `/questions/{slug}/history?weeks=2` | 직전 주 순위(전주 대비) |
+| `/categories/{key}/rankings?week=&limit=10` | 분류 상위 10개·`previous_rank` |
+| `/categories/{key}/citations?week=&limit=10&urls=0` | 자주 인용된 출처 |
+| `/categories/{key}/matrix?limit=15` | AI 서비스별 언급 수 |
+
+`lib/genrank.ts` 는 문서 2.12.0의 **21개 경로 전부**를 타입 래퍼로 감싸 두었습니다(다음 단계에서 브랜드 상세·그래프 확장용):
+Categories 8(`/categories`, `/{key}`, `/{key}/rankings`, `/{key}/history`, `/{key}/graph`, `/{key}/matrix`, `/{key}/questions`,
+`/{key}/citations`) · Entities 5(`/entities/search`, `/{id}`, `/{id}/history`, `/{id}/graph`, `/{id}/overview`) ·
+Questions 3(`/questions/{slug}/results`, `/{slug}/history`, `/questions/results`) · Index 5(`/sources`, `/models`,
+`/methodology`, `/regions`, `/runs`).
+
+> 질문별 `top` 의 `score` 는 `public_page_preview` 에서는 공개 질문 페이지에 표시된 점수이고, `api` 스냅샷에서는
+> `/questions/{slug}/results` 의 원시 카운트(`cells_4w`)로 계산한 자체 정렬값입니다(API 에 질문별 종합 점수 필드가 없음).
+> 스냅샷의 `score_basis` 에 어느 쪽인지 적습니다.
+
+---
+
+## 5. 심사 기준 10항목 대응 구조
+
+| 심사 항목 | 이 저장소에서 채우는 것 | 어디 |
+|---|---|---|
+| **독창성** | 순위 대시보드·노출 리포트·AI 비교·챗봇이 아니라 **원예 전공 지식으로 만든 '장보기 영수증'**. 작물·공간·보유 도구에 따라 다른 목록 | `lib/kit.ts`, `/kit/…` |
+| **데이터의 새 쓰임** | GenRank 질문 결과 × 원예 룰 × **전주 대비 순위 변화** × **인용 출처** × **AI 서비스별 언급 차이**. 핵심 결과 전부 GenRank 데이터 | `lib/data.ts`, `lib/format.ts`, `/kit`, `/c`, `/brand` |
+| **사용자와 문제** | "1월 첫째 주 밤 11시, 씨앗 주문 전" 사용자·순간을 첫 화면에 명시, 첫 화면 한 줄 소개, 지금과 달라지는 점 | `/` (`app/page.tsx`) |
+| **핵심 기능** | 3탭 위저드 → 4~6칸 목록 → 체크 → 카드. 입력을 바꾸면 질문·목록이 바뀜. 데모는 실제 2026-52 수치 | `components/Wizard.tsx`, `app/kit/[crop]/[space]/page.tsx` |
+| **디자인과 만듦새** | 종이 영수증 메타포(종이 #F3EDE2·흙 #3B2A1E·잎 #2F6B3F·clay #B4553B), 괘선·번호·체크박스, 직접 그린 SVG 선 아이콘, 구체 문구. 보라/파랑 그라데이션·이모지·색 띠 카드·유리 상자·균일 카드 격자 없음. 터치 영역 44px | `app/globals.css`, `components/*` |
+| **검색 노출** | Next.js App Router SSR/SSG(첫 HTML에 내용), `robots.txt` 전체 허용, 페이지별 title·description·og:image(`/og`), `/tool/…` `/brand/…` `/c/…` `/kit/…` 개별 주소, `sitemap.xml`, JSON-LD(ItemList·FAQPage·WebApplication) | `app/layout.tsx`, `app/sitemap.ts`, `app/robots.ts`, 각 page |
+| **GenRank.com 연결** | 모든 수치 옆에 측정 주(`2026-52주 · 2026-12-20 에디션 · 방법론 v7.2`), 데이터마다 `GenRank.com에서 … 보기` 원문 링크(질문·분류·에디션·브랜드), 스냅샷 저장 후 주 1회 갱신 | `components/QuestionDataBlock.tsx`, `lib/format.ts`, `scripts/refresh.mjs` |
+| **안정성** | 키 서버 전용(`lib/genrank.ts`), 스냅샷 폴백, 빈 결과·오류·재시도(429 `Retry-After`) 처리, 이 README(무엇·실행법·API 경로·한도·AI 도구) | `lib/genrank.ts`, `lib/data.ts`, 이 문서 |
+| **확산: 써 본 사람** | 공개 GitHub 저장소·시연 영상·README·이슈 창구 (배포 후) | `demo-video-script.md`, 배포 단계 |
+| **확산: 알린 글과 영상** | 공개 시연 영상 + 소개 글 3곳 (본문에 GenRank.com·API 명시) | `demo-video-script.md`, 배포 단계 |
+
+---
+
+## 6. 출처 표기와 규칙
+
+- 화면 하단·공유 카드·og 이미지·모든 표에 **`출처: GenRank.com`**.
+- 표현 규칙: **"AI 서비스 6곳의 답에서 브랜드가 언급된 순서"** 로만 적고, 품질·판매 순위처럼 말하지 않습니다. 점수 옆에
+  "같은 질문·같은 주 안에서만 비교"를 붙입니다.
+- API 키는 저장소·화면·로그·스냅샷 어디에도 남기지 않습니다(`redactKey()` 로 오류 메시지에서도 지움).
+- GenRank.com 지수 전체를 다시 배포하지 않습니다 — 원예 질문 12개와 상위 브랜드만 보여 주고 나머지는 원문 링크로 안내합니다.
+- AI 도구 활용 범위와 오픈소스 라이브러리·글꼴 출처: **[SOURCES_AND_AI.md](./SOURCES_AND_AI.md)**
+
+---
+
+## 7. 폴더 구조
+
+```
+genrank-app/
+├── README.md                  이 문서
+├── SOURCES_AND_AI.md          AI 도구 활용 범위 · 오픈소스 · 데이터 출처 명세
+├── demo-video-script.md       공개 시연 영상 타임라인 대본
+├── PHASE2_REPORT.md           2단계 보고 + 사실성·형식 더블체크 표
+├── package.json  tsconfig.json  next.config.mjs  .env.example  .gitignore
+├── app/
+│   ├── layout.tsx  globals.css  page.tsx  about/page.tsx  not-found.tsx
+│   ├── kit/[crop]/[space]/page.tsx          장보기 결과(SSR)
+│   ├── tool/[slug]/page.tsx                 질문 페이지 12개
+│   ├── c/[key]/page.tsx                     분류 페이지 2개
+│   ├── brand/[slug]/page.tsx                브랜드 프로필(SSR)
+│   ├── card/[crop]/[space]/page.tsx         공유 카드 페이지
+│   ├── card/[crop]/[space]/image/route.tsx  카드 PNG (next/og)
+│   ├── og/route.tsx                         페이지별 og:image PNG
+│   ├── sitemap.ts  robots.ts
+│   └── api/status/route.ts                  스냅샷·API 상태 JSON
+├── components/                Wizard · CheckRow · QuestionDataBlock · TopEntries · RankDeltaView · CitationList · ShareButtons · SiteHeader/Footer · Icons
+├── lib/                       types · data(스냅샷 로더) · kit(원예 룰) · format · genrank(API v2 클라이언트) · site
+├── data/snapshots/            current.json · 2026-52/snapshot.json
+├── scripts/                   refresh.mjs · check-snapshot.mjs
+└── public/fonts/              Pretendard Regular/Bold OTF + LICENSE(OFL 1.1)
+```
+
+---
+
+## 8. 다음 단계 (계정·키 확보 후)
+
+1. `.env.local` 에 `GENRANK_API_KEY` → `npm run refresh` → `source: "api"` 스냅샷 생성, `npm run check:snapshot`.
+2. 첫 호출에서 질문 슬러그 12개가 `/questions/results` 응답과 일치하는지 확인(불일치 슬러그는 스냅샷에서 빠지고 화면은
+   "이번 주 공개되지 않았어요"로 표시됨). 필요하면 `lib/kit.ts` 의 슬러그를 API 값으로 교체.
+3. `NEXT_PUBLIC_SITE_URL` 을 배포 주소로 넣고 Vercel 등에 배포(환경변수에 키, 저장소에는 키 없음).
+4. 배포 후 `curl` 로 첫 HTML 에 질문·순위가 들어 있는지, `/robots.txt`·`/sitemap.xml`·og PNG 가 열리는지 확인.
+5. 시연 영상(`demo-video-script.md`) 녹화·업로드, README 공개 저장소 확인, 1차 제출 → 1차 점수·심사평 확인 후 보완.
