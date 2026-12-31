@@ -1,5 +1,7 @@
 # 심기 전에 — Before You Plant
 
+[![첫선 Verified Debut](https://cheotseon.com/expo/verified/entry-my3z1bbl-rh11f.svg)](https://cheotseon.com/expo/cert/CS-R1-E1118)
+
 **무엇을 기를지 고르면, AI 6곳이 추천한 원예 도구만 장바구니에 남습니다.**
 
 작물 · 공간 · 이미 가진 도구 세 가지만 고르면, GenRank.com이 매주 AI 서비스 6곳에 물어본 **원예 질문 12개**의 답으로
