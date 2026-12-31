@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSnapshot, getEntity, entityAppearances, getCategory, getDataStatus } from '@/lib/data';
-import { editionDateKo, entityUrl, formatScore, weekLine } from '@/lib/format';
+import { getSnapshot, getEntity, entityAppearances, getCategory } from '@/lib/data';
+import { editionDateKo, entityUrl, formatScore } from '@/lib/format';
 import { RankDeltaView } from '@/components/RankDeltaView';
 import { ArrowUpRight } from '@/components/Icons';
 import { pageMetadata, absoluteUrl } from '@/lib/site';
@@ -47,7 +47,6 @@ export default async function BrandPage({ params }: { params: Promise<Params> })
   const { slug: rawSlug } = await params;
   const slug = decodeSlug(rawSlug);
   const snapshot = getSnapshot();
-  const status = getDataStatus();
   const entity = getEntity(slug);
   if (!entity) notFound();
   const { inQuestions, inCategories, mentions } = entityAppearances(slug);
@@ -75,7 +74,9 @@ export default async function BrandPage({ params }: { params: Promise<Params> })
         <span className="badge">
           {snapshot.week_label} · {editionDateKo(snapshot.edition_date)} 측정
         </span>
-        <span className="badge badge-soft">방법론 v{snapshot.methodology_version}</span>
+        <span className="badge badge-soft">
+          AI 서비스 {snapshot.panel.length}곳 · 방법론 v{snapshot.methodology_version}
+        </span>
       </div>
       <p className="lede" style={{ marginTop: 14 }}>
         AI 서비스 {snapshot.panel.length}곳의 이번 주 답에서 {entity.name}이(가) 불린 정도를 질문별로 모았습니다.
@@ -104,11 +105,13 @@ export default async function BrandPage({ params }: { params: Promise<Params> })
                   <span className="row-head tnum">
                     <strong>{entry.rank}위</strong>
                     <span className="muted small">{formatScore(entry.score)}점</span>
-                    <RankDeltaView previousRank={entry.previous_rank} rank={entry.rank} />
+                    {entry.previous_rank !== null && (
+                      <RankDeltaView previousRank={entry.previous_rank} rank={entry.rank} />
+                    )}
                   </span>
                 </div>
                 <p className="small muted" style={{ marginTop: 2 }}>
-                  {getCategory(question.category_key)?.name ?? question.category_key} · {weekLine(snapshot)} ·{' '}
+                  {getCategory(question.category_key)?.name ?? question.category_key} ·{' '}
                   <a href={question.url} target="_blank" rel="noopener noreferrer">
                     질문 원문
                   </a>
@@ -176,12 +179,6 @@ export default async function BrandPage({ params }: { params: Promise<Params> })
           ))}
         </section>
       )}
-
-      <p className="small muted" style={{ marginTop: 30 }}>
-        측정 주: {weekLine(snapshot)} · 출처: GenRank.com ·{' '}
-        {status.mode === 'preview' ? '공개 페이지 기준 미리보기 스냅샷(API 동기화 대기)' : 'API 동기화 스냅샷'} ·{' '}
-        <Link href="/about">데이터를 읽는 법</Link>
-      </p>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </article>

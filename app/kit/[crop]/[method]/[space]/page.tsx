@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSnapshot, getQuestion, getDataStatus, getCategory } from '@/lib/data';
+import { getSnapshot, getQuestion, getCategory } from '@/lib/data';
 import {
   allKitPaths,
   buildKit,
@@ -13,7 +13,7 @@ import {
   serializeHave,
   SPACES,
 } from '@/lib/kit';
-import { editionDateKo, questionUrl, weekLine } from '@/lib/format';
+import { editionDateKo, questionUrl } from '@/lib/format';
 import { QuestionDataBlock } from '@/components/QuestionDataBlock';
 import { CheckRow } from '@/components/CheckRow';
 import { CitationList } from '@/components/CitationList';
@@ -78,7 +78,6 @@ export default async function KitPage({
   if (!crop || !method || !space) notFound();
 
   const snapshot = getSnapshot();
-  const status = getDataStatus();
   const have = parseHave(sp.have);
   const budget = sp.budget === '1' || sp.budget === 'true';
   const kit = buildKit(snapshot, { crop: crop.id, method: method.id, space: space.id, have, budget });
@@ -94,7 +93,6 @@ export default async function KitPage({
   const cardPath = `/card/${crop.id}/${method.id}/${space.id}${qs ? `?${qs}` : ''}`;
   const imagePath = `${cardPath}/image`;
 
-  const uniqueQuestionSlugs = new Set(kit.items.map((i) => i.questionSlug));
   const citationCategories = kit.categoryKeys.map((k) => getCategory(k)).filter(Boolean);
 
   return (
@@ -105,15 +103,12 @@ export default async function KitPage({
           {crop.name} · {space.name}
         </h1>
         <p className="receipt-sub">
-          이번 주 필요한 것만 영수증처럼 한 줄씩 남겼어요. 체크한 칸은 이 기기에만 저장돼요.
+          이번 주 필요한 것만 영수증처럼 남겼어요. 체크는 이 기기에만 저장돼요.
         </p>
         <div className="receipt-meta">
           <span className="badge">{method.name}</span>
           <span className="badge">
             {snapshot.week_label} · {editionDateKo(snapshot.edition_date)} 측정
-          </span>
-          <span className="badge badge-soft">
-            AI 서비스 {snapshot.panel.length}곳 · 방법론 v{snapshot.methodology_version}
           </span>
           {budget && <span className="badge">가성비 모드</span>}
         </div>
@@ -124,7 +119,7 @@ export default async function KitPage({
         ))}
         {!spaceAllowed && (
           <p className="small" style={{ marginTop: 8 }}>
-            이 조합 대신{' '}
+            식물재배기는 바람과 비를 피하는 실내·베란다에 둬요. 이 조합 대신{' '}
             {SPACES.filter((s) => isSpaceAllowed(method.id, s.id)).map((s, i) => (
               <span key={s.id}>
                 {i > 0 && ' · '}
@@ -166,8 +161,7 @@ export default async function KitPage({
 
       <div className="receipt-total">
         <span>필요한 것 {kit.items.length}가지</span>
-        <span>이미 있는 것 {kit.alreadyHave.length}가지</span>
-        <span>GenRank 질문 {uniqueQuestionSlugs.size}개</span>
+        {kit.alreadyHave.length > 0 && <span>이미 있는 것 {kit.alreadyHave.length}가지</span>}
       </div>
 
       {kit.alreadyHave.length > 0 && (
@@ -209,8 +203,7 @@ export default async function KitPage({
           <section className="section" key={cat.key} aria-labelledby={`cite-${cat.key}`}>
             <h2 id={`cite-${cat.key}`}>AI는 이 추천을 할 때 어디를 인용했나</h2>
             <p className="section-sub">
-              {cat.name} 질문의 {snapshot.week_label} 답변이 인용한 사이트 상위 5곳 ({snapshot.week_label} · 근거가 된
-              답변 수). AI가 무엇을 읽고 이 브랜드를 말했는지 보여 줍니다.
+              {cat.name} 질문의 {snapshot.week_label} 답변이 인용한 사이트 상위 5곳.
             </p>
             <CitationList citations={cat.citations} limit={5} />
             <p className="small" style={{ marginTop: 8 }}>
@@ -224,7 +217,7 @@ export default async function KitPage({
 
       <section className="share-block" aria-labelledby="share-heading">
         <h2 id="share-heading">장보기 카드로 저장·공유</h2>
-        <p className="section-sub">휴대폰 장에 들고 다닐 수 있게 이미지 카드로 만들어요. 카드에도 측정 주와 &lsquo;출처: GenRank.com&rsquo;이 들어갑니다.</p>
+        <p className="section-sub">휴대폰에 저장해 장 볼 때 들고 다니세요. 카드에도 측정 주와 출처가 들어갑니다.</p>
         <div className="card-preview" aria-hidden="true">
           <p className="card-brand">심기 전에 · 이번 주 첫 장보기</p>
           <p className="card-title">
@@ -252,18 +245,9 @@ export default async function KitPage({
           />
         </div>
         <p className="small" style={{ marginTop: 10 }}>
-          <Link href={cardPath}>카드 페이지만 열어 보기</Link> · <Link href="/">조건 바꾸기 — 첫 화면에서 다시 고르기</Link>
+          <Link href={cardPath}>카드 페이지 열기</Link> · <Link href="/">조건 바꾸기</Link>
         </p>
       </section>
-
-      <p className="small muted" style={{ marginTop: 22 }}>
-        이 장보기의 모든 수치는 GenRank.com {snapshot.week_label} 에디션({editionDateKo(snapshot.edition_date)}, 방법론 v
-        {snapshot.methodology_version})에서 옵니다.{' '}
-        {status.mode === 'preview'
-          ? 'API 키 발급 전이라 공개 페이지에서 확인한 미리보기 스냅샷을 씁니다(값은 실제 공개 수치와 같고, 갱신은 API 동기화 후 자동).'
-          : '공식 API v2 응답 스냅샷을 씁니다.'}{' '}
-        <Link href="/about">데이터를 읽는 법</Link>
-      </p>
 
       <script
         type="application/ld+json"
@@ -283,7 +267,6 @@ export default async function KitPage({
           }),
         }}
       />
-      <span hidden>{weekLine(snapshot)}</span>
     </article>
   );
 }

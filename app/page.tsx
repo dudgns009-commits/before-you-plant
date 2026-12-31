@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Wizard } from '@/components/Wizard';
-import { getSnapshot, getDataStatus, listQuestions, listCategories } from '@/lib/data';
-import { editionDateKo, formatScore, weekLine } from '@/lib/format';
+import { getSnapshot, listQuestions, listCategories } from '@/lib/data';
+import { editionDateKo, formatScore } from '@/lib/format';
 import { SITE, pageMetadata, absoluteUrl } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -15,7 +15,6 @@ export const metadata: Metadata = pageMetadata({
 
 export default function HomePage() {
   const snapshot = getSnapshot();
-  const status = getDataStatus();
   const categories = listCategories();
   const questions = listQuestions();
 
@@ -55,7 +54,7 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <p className="eyebrow">첫 텃밭 장보기 · GenRank.com 원예 질문 12개</p>
+        <p className="eyebrow">첫 재배 장보기 · GenRank.com 원예 질문 12개</p>
         <h1>무엇을 기를까, 심기 전에.</h1>
         <p className="lede">{SITE.tagline}</p>
         <div className="hero-meta">
@@ -64,12 +63,12 @@ export default function HomePage() {
         </div>
         <div className="who-when">
           <p>
-            <strong>누가, 언제</strong> — 1월 첫째 주 밤 11시, 씨앗과 모종을 주문하기 전날의 첫 텃밭 입문자.
+            <strong>누가, 언제</strong> — 1월 첫째 주 밤 11시, 씨앗과 모종을 주문하기 전날의 첫 재배 입문자.
           </p>
           <p>
-            <strong>지금은</strong> — 쇼핑몰 인기순과 블로그·유튜브 열 곳을 오가며 무엇을 사야 할지 헤매요.{' '}
-            <strong>심기 전에는</strong> 내 작물·재배 방식·공간에 필요한 4~6칸만 남기고, 칸마다 GenRank.com이 이번 주 AI 6곳에
-            물어본 질문과 상위 3개 브랜드를 측정 주·원문 링크와 함께 붙여 줍니다.
+            <strong>지금은</strong> — 쇼핑몰 인기순과 블로그·유튜브를 오가며 뭘 살지 헤매요.{' '}
+            <strong>심기 전에는</strong> 내 작물·재배 방식·공간에 맞는 4~6칸만 남기고, 칸마다 GenRank.com 질문과 이번 주 상위 3개
+            브랜드를 붙여 줍니다.
           </p>
         </div>
       </section>
@@ -78,9 +77,6 @@ export default function HomePage() {
 
       <section className="section" aria-labelledby="week-heading">
         <h2 id="week-heading">이번 주 측정 ({snapshot.week_label})</h2>
-        <p className="section-sub">
-          {weekLine(snapshot)} · 측정 패널 {snapshot.panel.map((p) => `${p.name} ${Math.round(p.weight * 100)}%`).join(' · ')}
-        </p>
         <ul className="plain-list">
           {categories.map((c) => (
             <li key={c.key}>
@@ -108,8 +104,7 @@ export default function HomePage() {
       <section className="section" aria-labelledby="questions-heading">
         <h2 id="questions-heading">원예 질문 {questions.length}개</h2>
         <p className="section-sub">
-          GenRank.com이 매주 AI 서비스 {snapshot.panel.length}곳에 던지는 질문이에요. 질문을 누르면 이번 주 상위 브랜드와 점수를
-          봅니다.
+          장보기에 쓰는 GenRank.com 원예 질문이에요. 누르면 이번 주 상위 브랜드를 봅니다.
         </p>
         {categories.map((c) => (
           <div key={c.key} style={{ marginTop: 22 }}>
@@ -138,18 +133,6 @@ export default function HomePage() {
             </ol>
           </div>
         ))}
-      </section>
-
-      <section className="section">
-        <hr className="rule" />
-        <p className="small muted">
-          모든 수치는 GenRank.com 공개 지수의 {snapshot.week_label} 에디션에서 옵니다. AI가 추천한 순위이며 품질·판매 순위가
-          아닙니다.{' '}
-          {status.mode === 'preview'
-            ? '지금은 API 키 발급 전이라 공개 페이지에서 확인한 미리보기 스냅샷으로 동작하며, API 키를 넣고 갱신하면 같은 화면이 공식 API 응답으로 바뀝니다.'
-            : '공식 GenRank.com API v2 응답 스냅샷으로 동작합니다.'}{' '}
-          <Link href="/about">데이터를 읽는 법</Link>
-        </p>
       </section>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

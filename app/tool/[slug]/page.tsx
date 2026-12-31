@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSnapshot, getQuestion, getCategory, questionsByCategory, getDataStatus } from '@/lib/data';
 import { countCombosForItem, itemTemplatesForQuestion, allKitPaths } from '@/lib/kit';
-import { editionDateKo, formatScore, questionUrl, weekLine } from '@/lib/format';
+import { editionDateKo, formatScore, questionUrl } from '@/lib/format';
 import { TopEntries } from '@/components/TopEntries';
 import { CitationList } from '@/components/CitationList';
 import { ArrowUpRight } from '@/components/Icons';
@@ -88,8 +88,9 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         <span className="badge">
           {snapshot.week_label} · {editionDateKo(snapshot.edition_date)} 측정
         </span>
-        <span className="badge badge-soft">방법론 v{snapshot.methodology_version}</span>
-        <span className="badge badge-soft">AI 서비스 {snapshot.panel.length}곳</span>
+        <span className="badge badge-soft">
+          AI 서비스 {snapshot.panel.length}곳 · 방법론 v{snapshot.methodology_version}
+        </span>
       </div>
       <p className="lede" style={{ marginTop: 14 }}>
         AI 서비스 {snapshot.panel.length}곳의 이번 주 답에서 이 질문에 브랜드가 가장 많이, 가장 앞서 언급된 순서예요.
@@ -107,10 +108,10 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         </div>
         <p className="small muted" style={{ marginTop: 10 }}>
           {status.mode === 'preview'
-            ? '지금은 공개 페이지에서 확인한 상위 3개를 싣습니다. API 키를 넣고 갱신하면 상위 10위와 AI 서비스별 언급 수까지 이 화면에 채워집니다.'
+            ? '지금은 공개 페이지에서 확인한 상위 브랜드를 싣습니다. API 키를 넣고 갱신하면 상위 10위까지 이 화면에 채워집니다.'
             : q.top.some((t) => t.previous_rank !== null)
-              ? '상위 브랜드와 전주 대비 순위 변화입니다.'
-              : '상위 브랜드입니다. 지난주 순위 이력이 없는 브랜드는 전주 대비 변화를 —로 둡니다.'}
+              ? '상위 브랜드와 전주 대비 순위 변화입니다. 이력이 없는 브랜드는 변화를 표시하지 않습니다.'
+              : '지난주 순위 이력이 없어 이번 주는 순위 변화를 표시하지 않습니다.'}
         </p>
         <p style={{ marginTop: 12 }}>
           <a href={qHref} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>
@@ -123,8 +124,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         <section className="section" aria-labelledby="uses-heading">
           <h2 id="uses-heading">&lsquo;심기 전에&rsquo; 장보기에서 쓰이는 곳</h2>
           <p className="section-sub">
-            이 질문의 답이 어떤 장보기 항목으로 붙는지, 작물·재배 방식·공간 {allKitPaths().length}개 조합 가운데 몇 개 조합에
-            쓰이는지 보여 줍니다.
+            24개 조합 가운데 몇 개 조합의 장보기에 이 질문이 붙는지 봅니다.
           </p>
           <ul className="plain-list">
             {uses.map((u) => (
@@ -145,8 +145,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         <section className="section" aria-labelledby="cite-heading">
           <h2 id="cite-heading">AI는 이 답을 할 때 어디를 인용했나</h2>
           <p className="section-sub">
-            {category.name} 질문의 {snapshot.week_label} 답변이 인용한 사이트 상위 5곳. AI가 무엇을 읽고 이 브랜드를 말했는지
-            보여 줍니다.
+            {category.name} 질문의 {snapshot.week_label} 답변이 인용한 사이트 상위 5곳.
           </p>
           <CitationList citations={category.citations} limit={5} />
           <p className="small" style={{ marginTop: 8 }}>
@@ -178,11 +177,6 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
           </ul>
         </section>
       )}
-
-      <p className="small muted" style={{ marginTop: 30 }}>
-        측정 주: {weekLine(snapshot)} · 출처: GenRank.com ·{' '}
-        <Link href="/about">데이터를 읽는 법</Link>
-      </p>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />

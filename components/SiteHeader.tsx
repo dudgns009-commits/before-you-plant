@@ -12,7 +12,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav className="site-nav" aria-label="주요 메뉴">
-          <Link href="/">장보기 만들기</Link>
+          <Link href="/">장보기</Link>
           <Link href="/c/products-home-garden">원예용품</Link>
           <Link href="/c/animals-plants">식물</Link>
           <Link href="/about">데이터</Link>

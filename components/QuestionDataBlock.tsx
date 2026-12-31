@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Question, Snapshot } from '@/lib/types';
-import { questionUrl, weekLine } from '@/lib/format';
+import { questionUrl, weekShort } from '@/lib/format';
 import { TopEntries } from './TopEntries';
 import { ArrowUpRight } from './Icons';
 
@@ -37,7 +37,7 @@ export function QuestionDataBlock({ question, snapshot, fallback }: Props) {
         <a href={question.url || questionUrl(question.slug)} target="_blank" rel="noopener noreferrer">
           GenRank.com에서 이 질문 보기 <ArrowUpRight />
         </a>
-        <span className="week-note">{weekLine(snapshot)}</span>
+        <span className="week-note">{weekShort(snapshot)}</span>
       </div>
     </div>
   );

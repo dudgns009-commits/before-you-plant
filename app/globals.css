@@ -207,19 +207,6 @@ p {
   color: var(--ink-soft);
   font-size: 15.5px;
 }
-.rule {
-  border: 0;
-  border-top: 1px dashed var(--rule-strong);
-  margin: 22px 0;
-}
-.divider-solid {
-  border: 0;
-  border-top: 1.5px solid var(--soil);
-  margin: 26px 0;
-}
-.stack > * + * {
-  margin-top: 12px;
-}
 
 .btn {
   display: inline-flex;
@@ -850,27 +837,6 @@ table.matrix td.zero {
   color: var(--rule-strong);
 }
 
-/* ---------- kit controls ---------- */
-.kit-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-top: 10px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 2px 10px;
-  border: 1.2px dashed var(--rule-strong);
-  font-size: 13.5px;
-  color: var(--ink-soft);
-}
-.chip strong {
-  color: var(--soil);
-}
-
 /* ---------- share / card ---------- */
 .share-block {
   margin-top: 26px;
@@ -950,6 +916,16 @@ table.matrix td.zero {
 
 /* ---------- mobile tweaks ---------- */
 @media (max-width: 520px) {
+  .wordmark small {
+    display: none;
+  }
+  .site-nav a {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  .site-header-inner {
+    gap: 8px;
+  }
   .tab {
     padding: 6px 5px;
   }
@@ -970,10 +946,6 @@ table.matrix td.zero {
   }
   .cite-list .type {
     display: none;
-  }
-  .site-nav a {
-    padding: 0 7px;
-    font-size: 14px;
   }
 }
 

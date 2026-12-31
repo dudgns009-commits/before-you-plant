@@ -149,6 +149,50 @@ function topFromQuestionResults(result, models) {
   return rows;
 }
 
+/**
+ * /questions/{slug}/history 응답(points)에서 직전 주의 브랜드별 순위를 만든다.
+ * - API 는 최근 실행의 이력을 모델별(data.model_id 있음) 점으로 주고, model_id 가 null 인 교차 모델 점은
+ *   '모델별 셀이 저장되기 전의 실행'에만 남는다(API v2 docs). 그래서 null 행만 찾으면 최근 주는 늘 빈 값이다.
+ * - 교차 모델 점(null)이 있으면 그대로 쓰고, 없으면 모델별 점을 우리 순위와 같은 규칙(모델 가중치×언급, 동점은
+ *   가중 평균 순위)으로 합쳐 한 주 순위를 만든다.
+ */
+function previousRankMap(points, weekStart, modelWeights) {
+  const map = new Map();
+  const weeks = Array.from(new Set((points ?? []).map((p) => p.week_start))).sort();
+  const prevWeek = weeks.filter((w) => w < weekStart).pop();
+  if (!prevWeek) return map;
+  const prev = (points ?? []).filter((p) => p.week_start === prevWeek);
+  const crossModel = prev.filter((p) => p.model_id === null && typeof p.rank === 'number');
+  if (crossModel.length) {
+    for (const p of crossModel) map.set(p.entity_id, p.rank);
+    return map;
+  }
+  const agg = new Map();
+  for (const p of prev) {
+    if (!p.model_id) continue;
+    const w = modelWeights.has(p.model_id) ? modelWeights.get(p.model_id) : 1;
+    const cur = agg.get(p.entity_id) ?? { weightedMentions: 0, rankSum: 0, rankWeight: 0 };
+    if (p.mentioned) {
+      cur.weightedMentions += w;
+      if (typeof p.rank === 'number') {
+        cur.rankSum += w * p.rank;
+        cur.rankWeight += w;
+      }
+    }
+    agg.set(p.entity_id, cur);
+  }
+  Array.from(agg.entries())
+    .filter(([, v]) => v.weightedMentions > 0)
+    .map(([id, v]) => ({
+      id,
+      score: v.weightedMentions,
+      meanRank: v.rankWeight ? v.rankSum / v.rankWeight : Number.POSITIVE_INFINITY,
+    }))
+    .sort((a, b) => b.score - a.score || a.meanRank - b.meanRank)
+    .forEach((row, i) => map.set(row.id, i + 1));
+  return map;
+}
+
 async function main() {
   console.log('[refresh] GenRank.com API v2 주간 스냅샷 갱신 시작');
 
@@ -165,6 +209,7 @@ async function main() {
   const methodology = await api('/methodology');
   const models = await api('/models', { scope: 'national' });
   const panel = pickPanel(models);
+  const modelWeights = new Map((models.models ?? []).map((m) => [m.model_id, m.weight ?? 0]));
 
   const categories = {};
   const questions = {};
@@ -208,20 +253,11 @@ async function main() {
   for (const info of available) {
     const result = bulkBySlug.get(info.slug);
     const top = result ? topFromQuestionResults(result, models).slice(0, 10) : [];
-    // 전주 대비: 질문 이력(2주)에서 상위 3개 브랜드의 지난주 순위를 찾는다
+    // 전주 대비: 질문 이력(2주)에서 직전 주 순위를 찾는다(교차 모델 점이 없으면 모델별 점을 합산).
     let prevMap = new Map();
     try {
       const hist = await api(`/questions/${info.slug}/history`, { weeks: 2 });
-      const points = hist.points ?? [];
-      const weeks = Array.from(new Set(points.map((p) => p.week_start))).sort();
-      const prevWeek = weeks.filter((w) => w < weekStart).pop();
-      if (prevWeek) {
-        for (const p of points) {
-          if (p.week_start === prevWeek && p.model_id === null && typeof p.rank === 'number') {
-            prevMap.set(p.entity_id, p.rank);
-          }
-        }
-      }
+      prevMap = previousRankMap(hist.points ?? [], weekStart, modelWeights);
     } catch (e) {
       console.warn(`[refresh] ${info.slug} 이력 조회 실패: ${e.message}`);
     }

@@ -9,7 +9,7 @@ import type { Question, Snapshot } from './types';
  */
 
 export type CropId = 'lettuce' | 'tomato' | 'herb' | 'foliage';
-/** 재배 방식: 화분·흙(soil) / 식물재배기·수경(grower) */
+/** 재배 방식: 화분·흙(soil) / 식물재배기(grower) */
 export type MethodId = 'soil' | 'grower';
 export type SpaceId = 'balcony' | 'indoor' | 'yard';
 export type ToolId = 'soil' | 'sprayer' | 'can' | 'hose' | 'shears' | 'fertilizer' | 'planter';
@@ -46,10 +46,10 @@ export const CROPS: Crop[] = [
   { id: 'foliage', name: '관엽식물', hint: '스투키·몬스테라 같은 잎보기 식물' },
 ];
 
-/** 어떻게 키울까요? — 키우는 방식(흙 vs 기계·수경). 작물과 섞지 않는다. */
+/** 어떻게 키울까요? — 키우는 방식(흙 vs 기계). 작물과 섞지 않는다. */
 export const METHODS: Method[] = [
-  { id: 'soil', name: '화분·흙', hint: '화분에 분갈이 흙을 채워 창가·마당에서 키워요' },
-  { id: 'grower', name: '식물재배기·수경', hint: '흙 없이 물과 빛으로 키우는 식물재배기에 올려요' },
+  { id: 'soil', name: '화분·흙', hint: '화분에 분갈이 흙을 채워 키워요' },
+  { id: 'grower', name: '식물재배기', hint: '흙 없이 물과 빛으로 키우는 식물재배기에 올려요' },
 ];
 
 export const SPACES: Space[] = [
@@ -79,9 +79,13 @@ export function toolsFor(method: MethodId, space: SpaceId | null): Tool[] {
   if (method === 'grower') {
     return TOOLS.filter((t) => t.id === 'planter' || t.id === 'fertilizer' || t.id === 'shears');
   }
+  const yard = space === 'yard';
   return TOOLS.filter((t) => {
     if (t.id === 'planter') return false;
-    if (t.id === 'hose') return space === 'yard';
+    // 화분·흙: 마당·텃밭은 호스릴만, 베란다·실내는 분갈이 흙·분무기·물조리개를 쓴다.
+    if (t.id === 'hose') return yard;
+    if (t.id === 'can') return !yard;
+    if (t.id === 'soil' || t.id === 'sprayer') return !yard;
     return true;
   });
 }
@@ -98,7 +102,7 @@ export interface ItemTemplate {
   tool?: ToolId;
 }
 
-/** 12개 원예 질문 전부를 장보기 항목으로 매핑한다. */
+/** 12개 원예 질문 가운데 11개를 장보기 항목으로 매핑한다. 공기질 질문은 참고 목록에만 두고 장보기에는 넣지 않는다. */
 export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
   soil: {
     id: 'soil',
@@ -159,7 +163,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     id: 'budget',
     stage: '가성비',
     title: '가성비 원예 도구',
-    why: '예산이 빠듯하면 다이소처럼 가까운 곳에서 바로 채울 수 있는 도구부터 봅니다.',
+    why: '예산이 빠듯할 때 가격 부담이 적은 도구부터 고릅니다.',
     questionSlug: 'budget-friendly-gardening-tools-ko',
   },
   easyPlant: {
@@ -168,13 +172,6 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     title: '키우기 쉬운 실내 식물',
     why: '처음이면 물 주기를 자주 잊어도 버티는 종부터 시작하는 편이 안전해요.',
     questionSlug: 'houseplants-easiest-care-ko',
-  },
-  airPlant: {
-    id: 'airPlant',
-    stage: '식물 고르기',
-    title: '공기질에 좋은 식물',
-    why: '방 안 공기질을 주제로 AI 답에서 자주 불리는 식물을 함께 봅니다.',
-    questionSlug: 'plants-indoor-air-quality-ko',
   },
   bigPlant: {
     id: 'bigPlant',
@@ -199,7 +196,7 @@ export function planItemIds(
   space: SpaceId,
 ): { required: string[]; optional: string[] } {
   if (method === 'grower') {
-    // 식물재배기·수경: 흙·호스릴·분무기 대신 재배기와 양액(액체 비료)이 중심
+    // 식물재배기: 흙·호스릴·분무기 대신 재배기와 양액(액체 비료)이 중심
     switch (crop) {
       case 'lettuce':
         return { required: ['planter'], optional: ['shears', 'fertilizer', 'budget'] };
@@ -214,39 +211,39 @@ export function planItemIds(
     }
   }
 
+  if (space === 'yard') {
+    // 마당·텃밭은 화분용 분갈이 흙이 아니라 밭흙·퇴비·상토로 준비한다. 분갈이 흙 질문은 화분·베란다·실내에만 붙인다.
+    switch (crop) {
+      case 'lettuce':
+        return { required: ['hose', 'shears'], optional: ['supply', 'budget'] };
+      case 'tomato':
+        return { required: ['hose', 'shears', 'fertilizer'], optional: ['supply', 'budget'] };
+      case 'herb':
+        return { required: ['hose', 'shears'], optional: ['fertilizer', 'supply', 'budget'] };
+      case 'foliage':
+        return { required: ['hose', 'shears'], optional: ['easyPlant', 'fertilizer', 'giftPlant', 'budget'] };
+      default:
+        return { required: ['hose', 'shears'], optional: ['supply', 'budget'] };
+    }
+  }
+
+  // 베란다·실내 화분 키우기
   switch (crop) {
     case 'lettuce':
-      if (space === 'yard') {
-        return { required: ['soil', 'hose', 'shears'], optional: ['supply', 'budget'] };
-      }
-      return { required: ['soil', 'sprayer', 'shears'], optional: ['budget'] };
+      // 기본 물 주기는 물조리개. 압축 분무기는 잎에 뿌리는 선택 도구라 필수에서 내렸다.
+      return { required: ['soil', 'shears'], optional: ['sprayer', 'budget'] };
     case 'tomato':
-      if (space === 'yard') {
-        return {
-          required: ['soil', 'hose', 'shears', 'fertilizer', 'supply'],
-          optional: ['budget'],
-        };
-      }
       return {
-        required: ['soil', 'sprayer', 'shears', 'fertilizer'],
-        optional: ['supply', 'budget'],
+        required: ['soil', 'shears', 'fertilizer'],
+        optional: ['sprayer', 'supply', 'budget'],
       };
     case 'herb':
-      if (space === 'yard') {
-        return { required: ['soil', 'hose', 'shears'], optional: ['fertilizer', 'supply', 'budget'] };
-      }
-      return { required: ['soil', 'sprayer', 'shears'], optional: ['fertilizer', 'budget'] };
+      return { required: ['soil', 'shears'], optional: ['sprayer', 'fertilizer', 'budget'] };
     case 'foliage':
-      if (space === 'yard') {
-        return {
-          required: ['soil', 'hose', 'shears'],
-          optional: ['easyPlant', 'fertilizer', 'giftPlant', 'budget'],
-        };
-      }
       if (space === 'indoor') {
         return {
           required: ['easyPlant', 'soil', 'sprayer'],
-          optional: ['fertilizer', 'airPlant', 'bigPlant', 'giftPlant', 'budget'],
+          optional: ['fertilizer', 'bigPlant', 'giftPlant', 'budget'],
         };
       }
       return {
@@ -255,7 +252,7 @@ export function planItemIds(
       };
     default:
       // 알 수 없는 입력: 상추·베란다와 같은 기본값
-      return { required: ['soil', 'sprayer', 'shears'], optional: ['budget'] };
+      return { required: ['soil', 'shears'], optional: ['sprayer', 'budget'] };
   }
 }
 
@@ -330,6 +327,10 @@ export function serializeHave(have: ToolId[]): string {
     .join(',');
 }
 
+/** 압축 분무기가 '선택'일 때의 설명 — 기본 물 주기 도구(물조리개)를 먼저 알려 준다. */
+const SPRAYER_OPTIONAL_WHY =
+  '기본 물 주기는 물조리개로 해요. 압축 분무기는 잎에 물을 고르게 뿌려 먼지를 털고, 건조한 실내에서는 잎 주변 습도를 맞출 때 씁니다.';
+
 function toKitItem(id: string, required: boolean, snapshot: Snapshot): KitItem {
   const tpl = ITEM_TEMPLATES[id];
   const question = snapshot.questions[tpl.questionSlug] ?? null;
@@ -338,7 +339,7 @@ function toKitItem(id: string, required: boolean, snapshot: Snapshot): KitItem {
     itemId: tpl.id,
     stage: tpl.stage,
     title: tpl.title,
-    why: tpl.why,
+    why: tpl.id === 'sprayer' && !required ? SPRAYER_OPTIONAL_WHY : tpl.why,
     required,
     tool: tpl.tool,
     question,
@@ -427,17 +428,17 @@ export function buildKit(
   }
 
   const notes: string[] = [];
-  if (method.id === 'grower' && space.id === 'yard') {
-    notes.push('식물재배기는 바람과 비를 피하는 실내·베란다에 두는 기계예요. 마당·텃밭 대신 베란다 창가나 실내 책상·주방을 골라 주세요.');
+  if (method.id === 'soil' && space.id === 'yard') {
+    notes.push('마당·텃밭 흙은 화분용 분갈이 흙 대신 밭흙에 퇴비·상토를 섞어 준비해요. 텃밭 흙을 다루는 GenRank 질문이 없어 흙 항목은 넣지 않았어요.');
   }
   if (method.id === 'grower' && crop.id === 'tomato') {
     notes.push('방울토마토는 키가 1m 넘게 자라고 햇빛을 하루 6시간 이상 받아야 열매가 달려요. 가정용 식물재배기보다 화분·흙(베란다·마당)이 맞고, 꽃이 피면 가볍게 흔들어 수분을 도와주세요.');
   }
   if (method.id === 'grower' && crop.id === 'foliage') {
-    notes.push('관엽식물은 종마다 달라요. 스킨답서스·스투키처럼 물에서도 잘 자라는 종은 수경에 맞고, 몬스테라처럼 잎이 커지는 종은 화분·흙이 맞아요.');
+    notes.push('관엽식물은 종마다 달라요. 스킨답서스·스투키처럼 물에 강한 종은 식물재배기에 맞고, 몬스테라처럼 잎이 큰 종은 화분·흙이 맞아요.');
   }
   if (method.id === 'grower' && crop.id === 'herb') {
-    notes.push('허브는 바질·민트처럼 물을 좋아하는 종이 수경에 잘 맞아요. 로즈마리처럼 마른 흙을 좋아하는 종은 화분·흙에서 키우세요.');
+    notes.push('바질·민트처럼 물을 좋아하는 허브는 식물재배기에 잘 맞고, 로즈마리처럼 마른 흙을 좋아하는 종은 화분·흙에서 키우세요.');
   }
   if (method.id === 'soil' && crop.id === 'tomato' && space.id !== 'yard') {
     notes.push('방울토마토는 햇빛이 하루 6시간 이상 드는 창가여야 열매가 달려요. 꽃이 피면 가볍게 흔들어 수분을 도와주세요.');
@@ -446,7 +447,7 @@ export function buildKit(
     notes.push(`${crop.name}는 햇빛을 좋아해요. 간접광만 드는 실내 책상이라면 창가로 옮기거나 식물등을 챙기세요.`);
   }
   if (have.includes('can') && !have.includes('sprayer') && items.some((i) => i.tool === 'sprayer')) {
-    notes.push('물조리개가 있으면 흙에 물 주기는 충분해요. 압축 분무기는 잎에 고르게 뿌려 잎 주변 습도를 맞출 때 편합니다.');
+    notes.push('물조리개가 있으면 기본 물 주기는 준비된 거예요.');
   }
 
   return { crop, method, space, have, budget, items, alreadyHave, extras, categoryKeys, notes };

@@ -21,7 +21,10 @@ export function TopEntries({ entries, linkBrands = true }: { entries: QuestionTo
             <span className="top-name">{e.name}</span>
           )}
           <span className="top-score">{formatScore(e.score)}</span>
-          <RankDeltaView previousRank={e.previous_rank} rank={e.rank} />
+          {/* 지난주 순위 이력이 없는 브랜드에는 '—'를 반복해 붙이지 않는다. */}
+          {e.previous_rank !== null && e.previous_rank !== undefined && (
+            <RankDeltaView previousRank={e.previous_rank} rank={e.rank} />
+          )}
         </li>
       ))}
     </ol>

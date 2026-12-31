@@ -20,6 +20,11 @@ export function weekLine(snapshot: Snapshot): string {
   return `${snapshot.week_label} · ${snapshot.edition_date} 에디션 · 방법론 v${snapshot.methodology_version}`;
 }
 
+/** 질문 블록 곁에 붙이는 짧은 측정 표기 — 전체 측정 주·방법론은 페이지 하단 기준 측정에 한 번만 쓴다. */
+export function weekShort(snapshot: Snapshot): string {
+  return `${snapshot.week_label} 측정`;
+}
+
 export function editionDateKo(isoDate: string): string {
   const [, m, d] = isoDate.split('-');
   if (!m || !d) return isoDate;

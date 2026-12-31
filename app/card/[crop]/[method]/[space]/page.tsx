@@ -70,8 +70,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
         {crop.name} · {space.name}
       </h1>
       <p className="section-sub" style={{ marginTop: 8 }}>
-        이미지 카드는 1200×630 PNG 입니다. 휴대폰에 저장해 장 보러 갈 때 들고 다니세요. 카드에도 측정 주와 &lsquo;출처:
-        GenRank.com&rsquo;이 들어갑니다.
+        1200×630 PNG. 휴대폰에 저장해 장 볼 때 들고 다니세요.
       </p>
 
       <div className="card-preview" style={{ maxWidth: 520 }}>

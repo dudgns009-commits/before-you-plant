@@ -8,7 +8,7 @@ import type { CropId, MethodId, SpaceId, ToolId } from '@/lib/kit';
 const TAB_LABELS = ['무엇을', '어떻게', '어디서', '가진 도구'];
 const LAST_STEP = 3;
 
-/** 작물마다 식물재배기·수경이 맞는지 한 줄 안내 — 고르기 전에 미리 보여 준다. */
+/** 작물마다 식물재배기가 맞는지 한 줄 안내 — 고르기 전에 미리 보여 준다. */
 const GROWER_CROP_HINT: Record<CropId, string> = {
   lettuce: '흙 없이 물과 빛으로 키우는 식물재배기에 올려요',
   tomato: '방울토마토는 키가 커서 화분·흙이 더 맞아요',
@@ -46,10 +46,10 @@ export function Wizard() {
     const c = CROPS.find((x) => x.id === crop);
     const m = METHODS.find((x) => x.id === method);
     const s = SPACES.find((x) => x.id === space);
-    const parts = [c?.name ?? '작물 미선택', m?.name ?? '방식 미선택', s?.name ?? '공간 미선택'];
-    parts.push(have.length ? `이미 있는 것 ${have.length}개` : '이미 있는 것 없음');
+    const parts = [c?.name, m?.name, s?.name].filter((x): x is string => Boolean(x));
+    if (have.length) parts.push(`가진 도구 ${have.length}개`);
     if (budget) parts.push('가성비 모드');
-    return parts.join(' · ');
+    return parts.length ? parts.join(' · ') : '위에서 작물부터 골라 보세요';
   }, [crop, method, space, have, budget]);
 
   /** 방식·공간이 바뀌면 그 조합에서 쓰지 않는 도구는 '이미 있어요'에서 빼 둔다. */
@@ -101,7 +101,7 @@ export function Wizard() {
         {step === 0 && (
           <>
             <h2>무엇을 기를까요?</h2>
-            <p className="hint">하나만 고르세요. 고른 작물과 재배 방식에 필요한 것만 장보기에 남아요.</p>
+            <p className="hint">고른 작물·재배 방식·공간에 필요한 것만 장보기에 남아요.</p>
             <div className="choices">
               {CROPS.map((c) => (
                 <button
@@ -125,7 +125,7 @@ export function Wizard() {
         {step === 1 && (
           <>
             <h2>어떻게 키울까요?</h2>
-            <p className="hint">흙에 심을지, 물과 빛으로 키우는 기계에 올릴지 골라요. 방식에 따라 장보기 항목이 달라져요.</p>
+            <p className="hint">방식에 따라 장보기 항목이 달라져요.</p>
             <div className="choices">
               {METHODS.map((m) => (
                 <button
@@ -149,7 +149,9 @@ export function Wizard() {
             <p className="hint">
               {method === 'grower'
                 ? '식물재배기는 바람과 비를 피하는 베란다 창가나 실내에 둬요.'
-                : '빛과 물길이 달라지는 자리예요. 마당이면 호스릴이, 방 안이면 분무기가 목록에 들어와요.'}
+                : crop === 'foliage'
+                  ? '마당·텃밭이면 호스릴을, 베란다·실내면 잎 주변 습도를 맞추는 분무기를 챙겨요.'
+                  : '마당·텃밭은 호스릴이 기본이고, 베란다·실내는 물조리개로 물을 줘요. 분무기는 선택이에요.'}
             </p>
             <div className="choices">
               {SPACES.map((s) => {
@@ -175,7 +177,7 @@ export function Wizard() {
         {step === LAST_STEP && (
           <>
             <h2>이미 가지고 있는 것이 있나요?</h2>
-            <p className="hint">체크한 도구는 장보기에서 빼고 맨 아래 &lsquo;이미 있어요&rsquo;로 접어 둘게요.</p>
+            <p className="hint">체크한 도구는 장보기에서 빼서 &lsquo;이미 있어요&rsquo;로 접어 둬요.</p>
             <div className="choices">
               {toolChoices.map((t) => (
                 <button
@@ -194,7 +196,7 @@ export function Wizard() {
                 <input type="checkbox" checked={budget} onChange={(e) => setBudget(e.target.checked)} />
               </span>
               <span>
-                예산이 빠듯해요 <span className="muted small">— &lsquo;가성비 좋은 원예 도구는?&rsquo; 질문을 맨 위로 올려요</span>
+                예산이 빠듯해요 <span className="muted small">— &lsquo;가성비 좋은 원예 도구는?&rsquo; 질문을 맨 위로</span>
               </span>
             </label>
           </>
