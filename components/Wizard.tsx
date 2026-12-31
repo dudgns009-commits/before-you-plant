@@ -2,45 +2,84 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CROPS, SPACES, TOOLS, serializeHave } from '@/lib/kit';
-import type { CropId, SpaceId, ToolId } from '@/lib/kit';
+import { CROPS, METHODS, SPACES, isSpaceAllowed, serializeHave, toolsFor } from '@/lib/kit';
+import type { CropId, MethodId, SpaceId, ToolId } from '@/lib/kit';
 
-const TAB_LABELS = ['무엇을 기를까', '어디서 기를까', '이미 가진 도구'];
+const TAB_LABELS = ['무엇을', '어떻게', '어디서', '가진 도구'];
+const LAST_STEP = 3;
 
-function makeKey(crop: CropId | null, space: SpaceId | null, have: ToolId[], budget: boolean) {
-  if (!crop || !space) return null;
+/** 작물마다 식물재배기·수경이 맞는지 한 줄 안내 — 고르기 전에 미리 보여 준다. */
+const GROWER_CROP_HINT: Record<CropId, string> = {
+  lettuce: '흙 없이 물과 빛으로 키우는 식물재배기에 올려요',
+  tomato: '방울토마토는 키가 커서 화분·흙이 더 맞아요',
+  herb: '바질·민트처럼 물을 좋아하는 허브가 잘 맞아요',
+  foliage: '스킨답서스·스투키처럼 물에 강한 종만 맞아요',
+};
+
+function makeKey(
+  crop: CropId | null,
+  method: MethodId | null,
+  space: SpaceId | null,
+  have: ToolId[],
+  budget: boolean,
+) {
+  if (!crop || !method || !space) return null;
   const q = new URLSearchParams();
   const haveStr = serializeHave(have);
   if (haveStr) q.set('have', haveStr);
   if (budget) q.set('budget', '1');
   const qs = q.toString();
-  return `/kit/${crop}/${space}${qs ? `?${qs}` : ''}`;
+  return `/kit/${crop}/${method}/${space}${qs ? `?${qs}` : ''}`;
 }
 
-/** 첫 화면의 3탭 위저드: 작물 → 공간 → 이미 가진 도구. 고른 값은 /kit 주소로 이어진다(공유·뒤로가기 가능). */
+/** 첫 화면의 4탭 위저드: 작물 → 재배 방식 → 공간 → 이미 가진 도구. 고른 값은 /kit 주소로 이어진다(공유·뒤로가기 가능). */
 export function Wizard() {
   const [step, setStep] = useState(0);
   const [crop, setCrop] = useState<CropId | null>(null);
+  const [method, setMethod] = useState<MethodId | null>(null);
   const [space, setSpace] = useState<SpaceId | null>(null);
   const [have, setHave] = useState<ToolId[]>([]);
   const [budget, setBudget] = useState(false);
 
-  const href = makeKey(crop, space, have, budget);
+  const href = makeKey(crop, method, space, have, budget);
   const summary = useMemo(() => {
     const c = CROPS.find((x) => x.id === crop);
+    const m = METHODS.find((x) => x.id === method);
     const s = SPACES.find((x) => x.id === space);
-    const parts = [c?.name ?? '작물 미선택', s?.name ?? '공간 미선택'];
+    const parts = [c?.name ?? '작물 미선택', m?.name ?? '방식 미선택', s?.name ?? '공간 미선택'];
     parts.push(have.length ? `이미 있는 것 ${have.length}개` : '이미 있는 것 없음');
     if (budget) parts.push('가성비 모드');
     return parts.join(' · ');
-  }, [crop, space, have, budget]);
+  }, [crop, method, space, have, budget]);
+
+  /** 방식·공간이 바뀌면 그 조합에서 쓰지 않는 도구는 '이미 있어요'에서 빼 둔다. */
+  const pruneHave = (nextMethod: MethodId, nextSpace: SpaceId | null, list: ToolId[]) => {
+    const allowed = toolsFor(nextMethod, nextSpace).map((t) => t.id);
+    return list.filter((id) => allowed.includes(id));
+  };
+
+  const selectMethod = (id: MethodId) => {
+    setMethod(id);
+    const nextSpace = space && !isSpaceAllowed(id, space) ? null : space;
+    if (nextSpace !== space) setSpace(nextSpace);
+    setHave((prev) => pruneHave(id, nextSpace, prev));
+    setStep(2);
+  };
+
+  const selectSpace = (id: SpaceId) => {
+    setSpace(id);
+    setHave((prev) => pruneHave(method ?? 'soil', id, prev));
+    setStep(3);
+  };
 
   const toggleHave = (id: ToolId) =>
     setHave((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
+  const toolChoices = toolsFor(method ?? 'soil', space);
+
   return (
     <section className="wizard" aria-label="이번 주 장보기 만들기">
-      <div className="tabs" role="tablist" aria-label="장보기 조건 3단계">
+      <div className="tabs" role="tablist" aria-label="장보기 조건 4단계">
         {TAB_LABELS.map((label, i) => (
           <button
             key={label}
@@ -62,7 +101,7 @@ export function Wizard() {
         {step === 0 && (
           <>
             <h2>무엇을 기를까요?</h2>
-            <p className="hint">하나만 고르세요. 고른 작물에 필요한 단계만 장보기에 남아요.</p>
+            <p className="hint">하나만 고르세요. 고른 작물과 재배 방식에 필요한 것만 장보기에 남아요.</p>
             <div className="choices">
               {CROPS.map((c) => (
                 <button
@@ -85,22 +124,19 @@ export function Wizard() {
 
         {step === 1 && (
           <>
-            <h2>어디서 기를까요?</h2>
-            <p className="hint">빛과 물길이 달라지는 자리예요. 마당이면 호스릴이, 방 안이면 분무기가 목록에 들어와요.</p>
+            <h2>어떻게 키울까요?</h2>
+            <p className="hint">흙에 심을지, 물과 빛으로 키우는 기계에 올릴지 골라요. 방식에 따라 장보기 항목이 달라져요.</p>
             <div className="choices">
-              {SPACES.map((s) => (
+              {METHODS.map((m) => (
                 <button
-                  key={s.id}
+                  key={m.id}
                   type="button"
                   className="choice"
-                  aria-pressed={space === s.id}
-                  onClick={() => {
-                    setSpace(s.id);
-                    setStep(2);
-                  }}
+                  aria-pressed={method === m.id}
+                  onClick={() => selectMethod(m.id)}
                 >
-                  {s.name}
-                  <small>{s.hint}</small>
+                  {m.name}
+                  <small>{m.id === 'grower' && crop ? GROWER_CROP_HINT[crop] : m.hint}</small>
                 </button>
               ))}
             </div>
@@ -109,10 +145,39 @@ export function Wizard() {
 
         {step === 2 && (
           <>
+            <h2>어디서 기를까요?</h2>
+            <p className="hint">
+              {method === 'grower'
+                ? '식물재배기는 바람과 비를 피하는 베란다 창가나 실내에 둬요.'
+                : '빛과 물길이 달라지는 자리예요. 마당이면 호스릴이, 방 안이면 분무기가 목록에 들어와요.'}
+            </p>
+            <div className="choices">
+              {SPACES.map((s) => {
+                const disabled = !isSpaceAllowed(method, s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="choice"
+                    aria-pressed={space === s.id}
+                    disabled={disabled}
+                    onClick={() => selectSpace(s.id)}
+                  >
+                    {s.name}
+                    <small>{disabled ? '식물재배기는 실내·베란다에 둬요' : s.hint}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {step === LAST_STEP && (
+          <>
             <h2>이미 가지고 있는 것이 있나요?</h2>
             <p className="hint">체크한 도구는 장보기에서 빼고 맨 아래 &lsquo;이미 있어요&rsquo;로 접어 둘게요.</p>
             <div className="choices">
-              {TOOLS.map((t) => (
+              {toolChoices.map((t) => (
                 <button
                   key={t.id}
                   type="button"
@@ -146,12 +211,12 @@ export function Wizard() {
               이전
             </button>
           )}
-          {step < 2 && (
+          {step < LAST_STEP && (
             <button
               type="button"
               className="btn"
               onClick={() => setStep(step + 1)}
-              disabled={(step === 0 && !crop) || (step === 1 && !space)}
+              disabled={(step === 0 && !crop) || (step === 1 && !method) || (step === 2 && !space)}
             >
               다음
             </button>
@@ -161,7 +226,7 @@ export function Wizard() {
               이번 주 장보기 만들기
             </Link>
           ) : (
-            <button type="button" className="btn btn-primary" disabled title="작물과 공간을 먼저 고르세요">
+            <button type="button" className="btn btn-primary" disabled title="작물·재배 방식·공간을 먼저 고르세요">
               이번 주 장보기 만들기
             </button>
           )}

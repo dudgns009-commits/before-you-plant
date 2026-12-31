@@ -32,7 +32,7 @@ export function QuestionDataBlock({ question, snapshot, fallback }: Props) {
       <p className="q-text">
         <Link href={`/tool/${question.slug}`}>{question.text}</Link>
       </p>
-      <TopEntries entries={question.top} />
+      <TopEntries entries={question.top.slice(0, 3)} />
       <div className="q-foot">
         <a href={question.url || questionUrl(question.slug)} target="_blank" rel="noopener noreferrer">
           GenRank.com에서 이 질문 보기 <ArrowUpRight />

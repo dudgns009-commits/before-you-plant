@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSnapshot } from '@/lib/data';
-import { allKitPaths, buildKit, parseCrop, parseSpace, parseHave, serializeHave } from '@/lib/kit';
+import { allKitPaths, buildKit, parseCrop, parseMethod, parseSpace, parseHave, serializeHave } from '@/lib/kit';
 import { editionDateKo } from '@/lib/format';
 import { ShareButtons } from '@/components/ShareButtons';
 import { pageMetadata, absoluteUrl } from '@/lib/site';
 
 interface Params {
   crop: string;
+  method: string;
   space: string;
 }
 interface Search {
@@ -19,44 +20,46 @@ interface Search {
 export const dynamicParams = false;
 
 export function generateStaticParams(): Params[] {
-  return allKitPaths().map((p) => ({ crop: p.crop, space: p.space }));
+  return allKitPaths().map((p) => ({ crop: p.crop, method: p.method, space: p.space }));
 }
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }): Promise<Metadata> {
-  const { crop: cropId, space: spaceId } = await params;
+  const { crop: cropId, method: methodId, space: spaceId } = await params;
   const sp = await searchParams;
   const crop = parseCrop(cropId);
+  const method = parseMethod(methodId);
   const space = parseSpace(spaceId);
-  if (!crop || !space) return { title: '찾을 수 없는 카드' };
+  if (!crop || !method || !space) return { title: '찾을 수 없는 카드' };
   const snapshot = getSnapshot();
   return pageMetadata({
-    title: `${crop.name} · ${space.name} 장보기 카드`,
-    description: `${snapshot.week_label} GenRank.com 원예 질문으로 만든 ${crop.name} · ${space.name} 첫 장보기 이미지 카드. 출처: GenRank.com`,
-    path: `/card/${crop.id}/${space.id}`,
-    ogTitle: `${crop.name} · ${space.name} 첫 장보기`,
+    title: `${crop.name} · ${method.name} · ${space.name} 장보기 카드`,
+    description: `${snapshot.week_label} GenRank.com 원예 질문으로 만든 ${crop.name} · ${method.name} · ${space.name} 첫 장보기 이미지 카드. 출처: GenRank.com`,
+    path: `/card/${crop.id}/${method.id}/${space.id}`,
+    ogTitle: `${crop.name} · ${method.name} · ${space.name} 첫 장보기`,
     ogSub: `${snapshot.week_label} · 출처: GenRank.com`,
     noindex: sp.budget === undefined && sp.have === undefined ? false : true,
   });
 }
 
 export default async function CardPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }) {
-  const { crop: cropId, space: spaceId } = await params;
+  const { crop: cropId, method: methodId, space: spaceId } = await params;
   const sp = await searchParams;
   const crop = parseCrop(cropId);
+  const method = parseMethod(methodId);
   const space = parseSpace(spaceId);
-  if (!crop || !space) notFound();
+  if (!crop || !method || !space) notFound();
   const snapshot = getSnapshot();
   const have = parseHave(sp.have);
   const budget = sp.budget === '1' || sp.budget === 'true';
-  const kit = buildKit(snapshot, { crop: crop.id, space: space.id, have, budget });
+  const kit = buildKit(snapshot, { crop: crop.id, method: method.id, space: space.id, have, budget });
 
   const q = new URLSearchParams();
   const haveStr = serializeHave(have);
   if (haveStr) q.set('have', haveStr);
   if (budget) q.set('budget', '1');
   const qs = q.toString();
-  const kitPath = `/kit/${crop.id}/${space.id}${qs ? `?${qs}` : ''}`;
-  const imagePath = `/card/${crop.id}/${space.id}/image${qs ? `?${qs}` : ''}`;
+  const kitPath = `/kit/${crop.id}/${method.id}/${space.id}${qs ? `?${qs}` : ''}`;
+  const imagePath = `/card/${crop.id}/${method.id}/${space.id}/image${qs ? `?${qs}` : ''}`;
 
   return (
     <article>
@@ -76,6 +79,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
         <p className="card-title">
           {crop.name} · {space.name}
         </p>
+        <p className="small muted">{method.name}</p>
         <ol>
           {kit.items.map((item) => (
             <li key={item.itemId}>
@@ -94,8 +98,8 @@ export default async function CardPage({ params, searchParams }: { params: Promi
       <div style={{ marginTop: 18 }}>
         <ShareButtons
           imageUrl={imagePath}
-          fileName={`simgi-jeone-${crop.id}-${space.id}.png`}
-          shareTitle={`${crop.name} · ${space.name} 첫 장보기 — 심기 전에`}
+          fileName={`simgi-jeone-${crop.id}-${method.id}-${space.id}.png`}
+          shareTitle={`${crop.name} · ${method.name} · ${space.name} 첫 장보기 — 심기 전에`}
           shareText={`${snapshot.week_label} GenRank.com 원예 질문으로 만든 이번 주 첫 장보기 목록`}
           shareUrl={absoluteUrl(kitPath)}
         />

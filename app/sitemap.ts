@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getSnapshot, listCategories, listQuestions, getEntities } from '@/lib/data';
-import { allKitPaths } from '@/lib/kit';
+import { indexableKitPaths } from '@/lib/kit';
 import { absoluteUrl } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -25,9 +25,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     });
   }
-  for (const p of allKitPaths()) {
+  for (const p of indexableKitPaths()) {
     entries.push({
-      url: absoluteUrl(`/kit/${p.crop}/${p.space}`),
+      url: absoluteUrl(`/kit/${p.crop}/${p.method}/${p.space}`),
       lastModified,
       changeFrequency: 'weekly',
       priority: 0.7,

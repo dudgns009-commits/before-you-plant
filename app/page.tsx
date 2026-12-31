@@ -68,7 +68,7 @@ export default function HomePage() {
           </p>
           <p>
             <strong>지금은</strong> — 쇼핑몰 인기순과 블로그·유튜브 열 곳을 오가며 무엇을 사야 할지 헤매요.{' '}
-            <strong>심기 전에는</strong> 내 작물·공간에 필요한 4~6칸만 남기고, 칸마다 GenRank.com이 이번 주 AI 6곳에
+            <strong>심기 전에는</strong> 내 작물·재배 방식·공간에 필요한 4~6칸만 남기고, 칸마다 GenRank.com이 이번 주 AI 6곳에
             물어본 질문과 상위 3개 브랜드를 측정 주·원문 링크와 함께 붙여 줍니다.
           </p>
         </div>

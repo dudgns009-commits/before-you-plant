@@ -2,7 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSnapshot, getQuestion, getDataStatus, getCategory } from '@/lib/data';
-import { allKitPaths, buildKit, parseCrop, parseSpace, parseHave, serializeHave, TOOLS } from '@/lib/kit';
+import {
+  allKitPaths,
+  buildKit,
+  isSpaceAllowed,
+  parseCrop,
+  parseMethod,
+  parseSpace,
+  parseHave,
+  serializeHave,
+  SPACES,
+} from '@/lib/kit';
 import { editionDateKo, questionUrl, weekLine } from '@/lib/format';
 import { QuestionDataBlock } from '@/components/QuestionDataBlock';
 import { CheckRow } from '@/components/CheckRow';
@@ -13,6 +23,7 @@ import { pageMetadata, absoluteUrl } from '@/lib/site';
 
 interface Params {
   crop: string;
+  method: string;
   space: string;
 }
 interface Search {
@@ -23,7 +34,7 @@ interface Search {
 export const dynamicParams = false;
 
 export function generateStaticParams(): Params[] {
-  return allKitPaths().map((p) => ({ crop: p.crop, space: p.space }));
+  return allKitPaths().map((p) => ({ crop: p.crop, method: p.method, space: p.space }));
 }
 
 export async function generateMetadata({
@@ -33,19 +44,20 @@ export async function generateMetadata({
   params: Promise<Params>;
   searchParams: Promise<Search>;
 }): Promise<Metadata> {
-  const { crop: cropId, space: spaceId } = await params;
+  const { crop: cropId, method: methodId, space: spaceId } = await params;
   const sp = await searchParams;
   const crop = parseCrop(cropId);
+  const method = parseMethod(methodId);
   const space = parseSpace(spaceId);
-  if (!crop || !space) return { title: '찾을 수 없는 장보기' };
+  if (!crop || !method || !space) return { title: '찾을 수 없는 장보기' };
   const snapshot = getSnapshot();
   const budget = sp.budget === '1' || sp.budget === 'true';
-  const title = `${crop.name} · ${space.name} 첫 장보기`;
-  const description = `${crop.name}을(를) ${space.name}에서 처음 기를 때 이번 주 장보기에 남는 것. GenRank.com이 ${snapshot.week_label}에 AI ${snapshot.panel.length}곳에 물어본 원예 질문의 상위 브랜드를 단계별로 붙였습니다.`;
+  const title = `${crop.name} · ${method.name} · ${space.name} 첫 장보기`;
+  const description = `${crop.name} · ${method.name} · ${space.name} 조합으로 처음 장보기를 만들 때 이번 주 목록에 남는 것. GenRank.com이 ${snapshot.week_label}에 AI ${snapshot.panel.length}곳에 물어본 원예 질문의 상위 브랜드를 단계별로 붙였습니다.`;
   return pageMetadata({
     title,
     description,
-    path: `/kit/${crop.id}/${space.id}`,
+    path: `/kit/${crop.id}/${method.id}/${space.id}`,
     ogTitle: title,
     ogSub: `${snapshot.week_label} · ${editionDateKo(snapshot.edition_date)} 측정${budget ? ' · 가성비 모드' : ''}`,
   });
@@ -58,29 +70,30 @@ export default async function KitPage({
   params: Promise<Params>;
   searchParams: Promise<Search>;
 }) {
-  const { crop: cropId, space: spaceId } = await params;
+  const { crop: cropId, method: methodId, space: spaceId } = await params;
   const sp = await searchParams;
   const crop = parseCrop(cropId);
+  const method = parseMethod(methodId);
   const space = parseSpace(spaceId);
-  if (!crop || !space) notFound();
+  if (!crop || !method || !space) notFound();
 
   const snapshot = getSnapshot();
   const status = getDataStatus();
   const have = parseHave(sp.have);
   const budget = sp.budget === '1' || sp.budget === 'true';
-  const kit = buildKit(snapshot, { crop: crop.id, space: space.id, have, budget });
+  const kit = buildKit(snapshot, { crop: crop.id, method: method.id, space: space.id, have, budget });
+  const spaceAllowed = isSpaceAllowed(method.id, space.id);
 
-  const storageKey = `simgi-jeon:check:v1:${crop.id}:${space.id}:${serializeHave(have) || 'none'}:${budget ? 'budget' : 'plain'}`;
+  const storageKey = `simgi-jeon:check:v1:${crop.id}:${method.id}:${space.id}:${serializeHave(have) || 'none'}:${budget ? 'budget' : 'plain'}`;
   const q = new URLSearchParams();
   const haveStr = serializeHave(have);
   if (haveStr) q.set('have', haveStr);
   if (budget) q.set('budget', '1');
   const qs = q.toString();
-  const kitPath = `/kit/${crop.id}/${space.id}${qs ? `?${qs}` : ''}`;
-  const cardPath = `/card/${crop.id}/${space.id}${qs ? `?${qs}` : ''}`;
+  const kitPath = `/kit/${crop.id}/${method.id}/${space.id}${qs ? `?${qs}` : ''}`;
+  const cardPath = `/card/${crop.id}/${method.id}/${space.id}${qs ? `?${qs}` : ''}`;
   const imagePath = `${cardPath}/image`;
 
-  const haveNames = TOOLS.filter((t) => have.includes(t.id)).map((t) => t.name);
   const uniqueQuestionSlugs = new Set(kit.items.map((i) => i.questionSlug));
   const citationCategories = kit.categoryKeys.map((k) => getCategory(k)).filter(Boolean);
 
@@ -95,6 +108,7 @@ export default async function KitPage({
           이번 주 필요한 것만 영수증처럼 한 줄씩 남겼어요. 체크한 칸은 이 기기에만 저장돼요.
         </p>
         <div className="receipt-meta">
+          <span className="badge">{method.name}</span>
           <span className="badge">
             {snapshot.week_label} · {editionDateKo(snapshot.edition_date)} 측정
           </span>
@@ -108,6 +122,18 @@ export default async function KitPage({
             {n}
           </p>
         ))}
+        {!spaceAllowed && (
+          <p className="small" style={{ marginTop: 8 }}>
+            이 조합 대신{' '}
+            {SPACES.filter((s) => isSpaceAllowed(method.id, s.id)).map((s, i) => (
+              <span key={s.id}>
+                {i > 0 && ' · '}
+                <Link href={`/kit/${crop.id}/${method.id}/${s.id}${qs ? `?${qs}` : ''}`}>{s.name}</Link>
+              </span>
+            ))}
+            으로 보세요.
+          </p>
+        )}
       </header>
 
       <hr className="receipt-rule" />
@@ -204,8 +230,9 @@ export default async function KitPage({
           <p className="card-title">
             {crop.name} · {space.name}
           </p>
+          <p className="small muted">{method.name}</p>
           <ol>
-            {kit.items.slice(0, 5).map((item) => (
+            {kit.items.map((item) => (
               <li key={item.itemId}>{item.title}</li>
             ))}
           </ol>
@@ -218,8 +245,8 @@ export default async function KitPage({
         <div style={{ marginTop: 14 }}>
           <ShareButtons
             imageUrl={imagePath}
-            fileName={`simgi-jeone-${crop.id}-${space.id}.png`}
-            shareTitle={`${crop.name} · ${space.name} 첫 장보기 — 심기 전에`}
+            fileName={`simgi-jeone-${crop.id}-${method.id}-${space.id}.png`}
+            shareTitle={`${crop.name} · ${method.name} · ${space.name} 첫 장보기 — 심기 전에`}
             shareText={`${snapshot.week_label} GenRank.com 원예 질문으로 만든 이번 주 첫 장보기 목록`}
             shareUrl={absoluteUrl(kitPath)}
           />
@@ -244,7 +271,7 @@ export default async function KitPage({
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'ItemList',
-            name: `${crop.name} · ${space.name} 이번 주 첫 장보기`,
+            name: `${crop.name} · ${method.name} · ${space.name} 이번 주 첫 장보기`,
             numberOfItems: kit.items.length,
             itemListElement: kit.items.map((item, i) => ({
               '@type': 'ListItem',

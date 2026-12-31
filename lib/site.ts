@@ -6,7 +6,7 @@ export const SITE = {
   /** 첫 화면 한 줄 소개 */
   tagline: '무엇을 기를지 고르면, AI 6곳이 추천한 원예 도구만 장바구니에 남습니다.',
   description:
-    '작물·공간·이미 가진 도구를 고르면 GenRank.com이 매주 AI 6곳에 물어본 원예 질문의 답으로 이번 주 첫 장보기 체크리스트를 만들어 주는 웹앱. 모든 수치에 측정 주와 GenRank.com 원문 링크가 붙습니다.',
+    '작물·재배 방식·공간·이미 가진 도구를 고르면 GenRank.com이 매주 AI 6곳에 물어본 원예 질문의 답으로 이번 주 첫 장보기 체크리스트를 만들어 주는 웹앱. 모든 수치에 측정 주와 GenRank.com 원문 링크가 붙습니다.',
   /** 배포 주소. Vercel 배포 후 NEXT_PUBLIC_SITE_URL 로 덮어쓸 수 있다. */
   baseUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://before-you-plant.vercel.app').replace(/\/+$/, ''),
 };

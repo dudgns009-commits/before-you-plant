@@ -92,7 +92,7 @@ export default async function BrandPage({ params }: { params: Promise<Params> })
       <section className="section" aria-labelledby="q-heading">
         <h2 id="q-heading">원예 질문에서의 순위</h2>
         {inQuestions.length === 0 ? (
-          <p className="muted">이번 주 원예 질문 상위 3개에는 들어 있지 않습니다.</p>
+          <p className="muted">이번 주 원예 질문 상위 10개에는 들어 있지 않습니다.</p>
         ) : (
           <ul className="plain-list">
             {inQuestions.map(({ question, entry }) => (

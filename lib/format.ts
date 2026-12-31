@@ -1,4 +1,4 @@
-import type { RankDelta, Snapshot } from './types';
+import type { PanelModel, RankDelta, Snapshot } from './types';
 
 export const GENRANK_ORIGIN = 'https://www.genrank.com';
 
@@ -31,10 +31,10 @@ export function weekStartKo(snapshot: Snapshot): string {
   return `${y}년 ${Number(m)}월 ${Number(day)}일`;
 }
 
-/** previous_rank → rank 변화. null 이면 '이번 주 처음 3위 안'. */
+/** previous_rank → rank 변화. null 이면 지난주와 비교할 순위 이력이 없다는 뜻이라 변화 없이 '—'로 둔다. */
 export function rankDelta(previousRank: number | null | undefined, rank: number): RankDelta {
   if (previousRank === null || previousRank === undefined) {
-    return { kind: 'new', label: '3위 밖 → 진입', ariaLabel: '지난주 3위 밖에서 이번 주 진입' };
+    return { kind: 'none', label: '—', ariaLabel: '지난주 순위 이력 없음' };
   }
   if (previousRank === rank) {
     return { kind: 'same', label: '—', ariaLabel: `지난주와 같은 ${rank}위` };
@@ -65,6 +65,11 @@ export function sourceTypeKo(type: string): string {
 
 export function percent(weight: number): string {
   return `${Math.round(weight * 100)}%`;
+}
+
+/** 측정 패널 표시 이름 — API 스냅샷의 detail 이 이미 '이름 (제공사)' 이라 이름을 겹쳐 쓰지 않는다. */
+export function panelLabel(p: PanelModel): string {
+  return p.detail && p.detail.includes(p.name) ? p.detail : `${p.name}(${p.detail})`;
 }
 
 export function compactNumber(n: number): string {

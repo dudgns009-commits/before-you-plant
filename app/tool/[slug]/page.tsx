@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSnapshot, getQuestion, getCategory, questionsByCategory, getDataStatus } from '@/lib/data';
-import { itemTemplatesForQuestion } from '@/lib/kit';
+import { countCombosForItem, itemTemplatesForQuestion, allKitPaths } from '@/lib/kit';
 import { editionDateKo, formatScore, questionUrl, weekLine } from '@/lib/format';
 import { TopEntries } from '@/components/TopEntries';
 import { CitationList } from '@/components/CitationList';
@@ -108,7 +108,9 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         <p className="small muted" style={{ marginTop: 10 }}>
           {status.mode === 'preview'
             ? '지금은 공개 페이지에서 확인한 상위 3개를 싣습니다. API 키를 넣고 갱신하면 상위 10위와 AI 서비스별 언급 수까지 이 화면에 채워집니다.'
-            : '상위 브랜드와 전주 대비 순위 변화입니다.'}
+            : q.top.some((t) => t.previous_rank !== null)
+              ? '상위 브랜드와 전주 대비 순위 변화입니다.'
+              : '상위 브랜드입니다. 지난주 순위 이력이 없는 브랜드는 전주 대비 변화를 —로 둡니다.'}
         </p>
         <p style={{ marginTop: 12 }}>
           <a href={qHref} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>
@@ -120,13 +122,16 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
       {uses.length > 0 && (
         <section className="section" aria-labelledby="uses-heading">
           <h2 id="uses-heading">&lsquo;심기 전에&rsquo; 장보기에서 쓰이는 곳</h2>
-          <p className="section-sub">이 질문의 답이 어떤 작물·공간 조합의 장보기 항목으로 붙는지 보여 줍니다.</p>
+          <p className="section-sub">
+            이 질문의 답이 어떤 장보기 항목으로 붙는지, 작물·재배 방식·공간 {allKitPaths().length}개 조합 가운데 몇 개 조합에
+            쓰이는지 보여 줍니다.
+          </p>
           <ul className="plain-list">
             {uses.map((u) => (
               <li key={u.id}>
                 <div className="row-between">
                   <span>
-                    <strong>{u.title}</strong> <span className="muted small">— {u.stage}</span>
+                    <strong>{u.title}</strong> <span className="muted small">— {u.stage} · 조합 {countCombosForItem(u.id)}/{allKitPaths().length}개</span>
                   </span>
                   <Link href="/">내 장보기 만들기</Link>
                 </div>

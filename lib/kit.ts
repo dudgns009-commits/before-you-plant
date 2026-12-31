@@ -2,18 +2,26 @@ import type { Question, Snapshot } from './types';
 
 /**
  * 「심기 전에」의 원예 룰.
- * - 작물(무엇을) · 공간(어디서) · 이미 가진 도구(무엇이 있나) 세 입력으로, 이번 주 장보기에 남길
- *   GenRank.com 원예 질문을 고른다.
- * - 질문 슬러그는 공개 질문 페이지(/ko-kr/q/<slug>)에서 확인한 값이다(API 키 발급 후 재확인).
- * - "왜 필요한지" 문장은 우리가 쓴 설명이며, 각 항목의 근거는 그 질문의 GenRank.com 원문 페이지 링크다.
+ * - 작물(무엇을) · 재배 방식(어떻게) · 공간(어디서) · 이미 가진 도구(무엇이 있나) 네 입력으로,
+ *   이번 주 장보기에 남길 GenRank.com 원예 질문을 고른다.
+ * - 질문 슬러그는 API 응답으로 대조를 마친 값이다(api 스냅샷).
+ * - "왜 필요한지" 문장은 우리가 쓴 설명이며, 각 항목의 근거는 그 항목에 붙은 GenRank.com 질문 원문 링크다.
  */
 
-export type CropId = 'lettuce' | 'tomato' | 'herb' | 'foliage' | 'grower';
+export type CropId = 'lettuce' | 'tomato' | 'herb' | 'foliage';
+/** 재배 방식: 화분·흙(soil) / 식물재배기·수경(grower) */
+export type MethodId = 'soil' | 'grower';
 export type SpaceId = 'balcony' | 'indoor' | 'yard';
 export type ToolId = 'soil' | 'sprayer' | 'can' | 'hose' | 'shears' | 'fertilizer' | 'planter';
 
 export interface Crop {
   id: CropId;
+  name: string;
+  hint: string;
+}
+
+export interface Method {
+  id: MethodId;
   name: string;
   hint: string;
 }
@@ -30,12 +38,18 @@ export interface Tool {
   name: string;
 }
 
+/** 무엇을 기를까요? — 키우는 대상(작물)만 둔다. 기계·방식은 재배 방식(METHODS)으로 분리했다. */
 export const CROPS: Crop[] = [
   { id: 'lettuce', name: '상추', hint: '한 달이면 잎을 따 먹는 초보 텃밭의 기본' },
   { id: 'tomato', name: '방울토마토', hint: '햇빛이 오래 드는 자리에서 열매를 맺어요' },
   { id: 'herb', name: '허브', hint: '로즈마리·바질처럼 향으로 쓰는 작물' },
   { id: 'foliage', name: '관엽식물', hint: '스투키·몬스테라 같은 잎보기 식물' },
-  { id: 'grower', name: '식물재배기', hint: '흙 없이 물과 빛으로 키우는 기계' },
+];
+
+/** 어떻게 키울까요? — 키우는 방식(흙 vs 기계·수경). 작물과 섞지 않는다. */
+export const METHODS: Method[] = [
+  { id: 'soil', name: '화분·흙', hint: '화분에 분갈이 흙을 채워 창가·마당에서 키워요' },
+  { id: 'grower', name: '식물재배기·수경', hint: '흙 없이 물과 빛으로 키우는 식물재배기에 올려요' },
 ];
 
 export const SPACES: Space[] = [
@@ -53,6 +67,24 @@ export const TOOLS: Tool[] = [
   { id: 'fertilizer', name: '비료' },
   { id: 'planter', name: '재배기' },
 ];
+
+/** 식물재배기는 바람과 비를 피하는 실내·베란다에 두는 기계라 마당·텃밭과는 맞지 않는다. */
+export function isSpaceAllowed(method: MethodId | null | undefined, space: SpaceId): boolean {
+  if (method === 'grower') return space !== 'yard';
+  return true;
+}
+
+/** '이미 가진 도구' 질문에 보여 줄 도구 — 고른 재배 방식·공간에서 실제로 쓰는 것만. */
+export function toolsFor(method: MethodId, space: SpaceId | null): Tool[] {
+  if (method === 'grower') {
+    return TOOLS.filter((t) => t.id === 'planter' || t.id === 'fertilizer' || t.id === 'shears');
+  }
+  return TOOLS.filter((t) => {
+    if (t.id === 'planter') return false;
+    if (t.id === 'hose') return space === 'yard';
+    return true;
+  });
+}
 
 export interface ItemTemplate {
   id: string;
@@ -104,7 +136,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     id: 'fertilizer',
     stage: '영양제',
     title: '액체 비료',
-    why: '잎색이 연해지거나 꽃·열매를 달기 시작할 때 물에 섞어 보충해요.',
+    why: '잎색이 연해지거나 새잎이 나올 때 물에 섞어 보충해요. 실내 관엽식물용 기준 추천이라, 열매를 맺는 방울토마토에는 인·칼륨이 많은 비료를 따로 고르세요.',
     questionSlug: 'home-garden-best-fertilizer-soil-2',
     tool: 'fertilizer',
   },
@@ -119,8 +151,8 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
   supply: {
     id: 'supply',
     stage: '텃밭 용품',
-    title: '텃밭·마당 원예 용품',
-    why: '마당·텃밭에서는 도구와 용품을 한 브랜드로 맞추면 사고 쓰기 편해요.',
+    title: '텃밭 가꾸기 원예 용품',
+    why: '마당 텃밭이든 베란다 텃밭이든, 도구와 용품을 한 브랜드로 맞추면 사고 쓰기 편해요.',
     questionSlug: 'home-garden-supply-brands',
   },
   budget: {
@@ -141,7 +173,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     id: 'airPlant',
     stage: '식물 고르기',
     title: '공기질에 좋은 식물',
-    why: '방 안 공기를 생각한다면, AI 답에서 자주 불리는 잎 큰 식물을 함께 봅니다.',
+    why: '방 안 공기질을 주제로 AI 답에서 자주 불리는 식물을 함께 봅니다.',
     questionSlug: 'plants-indoor-air-quality-ko',
   },
   bigPlant: {
@@ -154,24 +186,40 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
   giftPlant: {
     id: 'giftPlant',
     stage: '선물',
-    title: '개업·집들이 선물용 식물',
-    why: '남에게 들이는 식물이면 이름이 좋고 관리가 쉬운지 먼저 봅니다.',
+    title: '개업 선물용 식물',
+    why: '남에게 들이는 식물이면 뜻이 좋은 이름과 관리 난이도를 먼저 봅니다.',
     questionSlug: 'plants-best-general-2',
   },
 };
 
-/** 작물 · 공간 → 필수/선택 항목 id (기획안 3-4 매핑 표를 코드로 옮긴 것) */
-export function planItemIds(crop: CropId, space: SpaceId): { required: string[]; optional: string[] } {
-  const indoorLike = space === 'indoor' || space === 'balcony';
+/** 작물 · 재배 방식 · 공간 → 필수/선택 항목 id (기획안 3-4 매핑 표를 코드로 옮긴 것) */
+export function planItemIds(
+  crop: CropId,
+  method: MethodId,
+  space: SpaceId,
+): { required: string[]; optional: string[] } {
+  if (method === 'grower') {
+    // 식물재배기·수경: 흙·호스릴·분무기 대신 재배기와 양액(액체 비료)이 중심
+    switch (crop) {
+      case 'lettuce':
+        return { required: ['planter'], optional: ['shears', 'fertilizer', 'budget'] };
+      case 'tomato':
+        return { required: ['planter'], optional: ['shears', 'fertilizer', 'budget'] };
+      case 'herb':
+        return { required: ['planter'], optional: ['fertilizer', 'shears', 'budget'] };
+      case 'foliage':
+        return { required: ['easyPlant', 'planter'], optional: ['fertilizer', 'budget'] };
+      default:
+        return { required: ['planter'], optional: ['fertilizer', 'budget'] };
+    }
+  }
+
   switch (crop) {
     case 'lettuce':
       if (space === 'yard') {
         return { required: ['soil', 'hose', 'shears'], optional: ['supply', 'budget'] };
       }
-      return {
-        required: ['soil', 'sprayer', 'shears'],
-        optional: space === 'indoor' ? ['budget', 'easyPlant'] : ['budget'],
-      };
+      return { required: ['soil', 'sprayer', 'shears'], optional: ['budget'] };
     case 'tomato':
       if (space === 'yard') {
         return {
@@ -205,11 +253,6 @@ export function planItemIds(crop: CropId, space: SpaceId): { required: string[];
         required: ['easyPlant', 'soil', 'sprayer'],
         optional: ['fertilizer', 'giftPlant', 'budget'],
       };
-    case 'grower':
-      if (space === 'yard') {
-        return { required: ['planter'], optional: ['supply', 'fertilizer', 'budget'] };
-      }
-      return { required: ['planter'], optional: ['fertilizer', 'easyPlant', 'budget'] };
     default:
       // 알 수 없는 입력: 상추·베란다와 같은 기본값
       return { required: ['soil', 'sprayer', 'shears'], optional: ['budget'] };
@@ -243,6 +286,7 @@ export interface KitItem {
 
 export interface Kit {
   crop: Crop;
+  method: Method;
   space: Space;
   have: ToolId[];
   budget: boolean;
@@ -260,6 +304,10 @@ const MAX_ITEMS = 6;
 
 export function parseCrop(value: string | undefined | null): Crop | null {
   return CROPS.find((c) => c.id === value) ?? null;
+}
+
+export function parseMethod(value: string | undefined | null): Method | null {
+  return METHODS.find((m) => m.id === value) ?? null;
 }
 
 export function parseSpace(value: string | undefined | null): Space | null {
@@ -312,14 +360,15 @@ function fallbackQuestionFor(tpl: ItemTemplate, snapshot: Snapshot): string | nu
 
 export function buildKit(
   snapshot: Snapshot,
-  input: { crop: CropId; space: SpaceId; have?: ToolId[]; budget?: boolean },
+  input: { crop: CropId; method: MethodId; space: SpaceId; have?: ToolId[]; budget?: boolean },
 ): Kit {
   const crop = parseCrop(input.crop) ?? CROPS[0];
+  const method = parseMethod(input.method) ?? METHODS[0];
   const space = parseSpace(input.space) ?? SPACES[0];
   const have = input.have ?? [];
   const budget = Boolean(input.budget);
 
-  const plan = planItemIds(crop.id, space.id);
+  const plan = planItemIds(crop.id, method.id, space.id);
   let required = [...plan.required];
   let optional = [...plan.optional];
 
@@ -378,17 +427,29 @@ export function buildKit(
   }
 
   const notes: string[] = [];
-  if (crop.id === 'grower' && space.id === 'yard') {
-    notes.push('식물재배기는 실내·베란다용 도구예요. 마당에서는 텃밭 용품과 함께 보여 드려요.');
+  if (method.id === 'grower' && space.id === 'yard') {
+    notes.push('식물재배기는 바람과 비를 피하는 실내·베란다에 두는 기계예요. 마당·텃밭 대신 베란다 창가나 실내 책상·주방을 골라 주세요.');
   }
-  if (crop.id === 'tomato' && space.id !== 'yard') {
-    notes.push('방울토마토는 햇빛이 하루 6시간 이상 드는 창가여야 열매가 달려요.');
+  if (method.id === 'grower' && crop.id === 'tomato') {
+    notes.push('방울토마토는 키가 1m 넘게 자라고 햇빛을 하루 6시간 이상 받아야 열매가 달려요. 가정용 식물재배기보다 화분·흙(베란다·마당)이 맞고, 꽃이 피면 가볍게 흔들어 수분을 도와주세요.');
+  }
+  if (method.id === 'grower' && crop.id === 'foliage') {
+    notes.push('관엽식물은 종마다 달라요. 스킨답서스·스투키처럼 물에서도 잘 자라는 종은 수경에 맞고, 몬스테라처럼 잎이 커지는 종은 화분·흙이 맞아요.');
+  }
+  if (method.id === 'grower' && crop.id === 'herb') {
+    notes.push('허브는 바질·민트처럼 물을 좋아하는 종이 수경에 잘 맞아요. 로즈마리처럼 마른 흙을 좋아하는 종은 화분·흙에서 키우세요.');
+  }
+  if (method.id === 'soil' && crop.id === 'tomato' && space.id !== 'yard') {
+    notes.push('방울토마토는 햇빛이 하루 6시간 이상 드는 창가여야 열매가 달려요. 꽃이 피면 가볍게 흔들어 수분을 도와주세요.');
+  }
+  if (method.id === 'soil' && space.id === 'indoor' && (crop.id === 'lettuce' || crop.id === 'herb')) {
+    notes.push(`${crop.name}는 햇빛을 좋아해요. 간접광만 드는 실내 책상이라면 창가로 옮기거나 식물등을 챙기세요.`);
   }
   if (have.includes('can') && !have.includes('sprayer') && items.some((i) => i.tool === 'sprayer')) {
-    notes.push('물조리개가 있으면 분무기를 대신 쓸 수 있어요. 잎에 고르게 뿌리려면 압축 분무기가 편합니다.');
+    notes.push('물조리개가 있으면 흙에 물 주기는 충분해요. 압축 분무기는 잎에 고르게 뿌려 잎 주변 습도를 맞출 때 편합니다.');
   }
 
-  return { crop, space, have, budget, items, alreadyHave, extras, categoryKeys, notes };
+  return { crop, method, space, have, budget, items, alreadyHave, extras, categoryKeys, notes };
 }
 
 /** 질문 슬러그 → 이 질문을 쓰는 장보기 항목(역매핑) */
@@ -396,8 +457,22 @@ export function itemTemplatesForQuestion(slug: string): ItemTemplate[] {
   return Object.values(ITEM_TEMPLATES).filter((t) => t.questionSlug === slug);
 }
 
-export function allKitPaths(): { crop: CropId; space: SpaceId }[] {
-  const out: { crop: CropId; space: SpaceId }[] = [];
-  for (const c of CROPS) for (const s of SPACES) out.push({ crop: c.id, space: s.id });
+/** 정적 생성에 쓰는 전체 작물 × 재배 방식 × 공간 조합 (24개 — 표에 없는 마당+재배기 URL 도 안내와 함께 연다) */
+export function allKitPaths(): { crop: CropId; method: MethodId; space: SpaceId }[] {
+  const out: { crop: CropId; method: MethodId; space: SpaceId }[] = [];
+  for (const c of CROPS) for (const m of METHODS) for (const s of SPACES) out.push({ crop: c.id, method: m.id, space: s.id });
   return out;
+}
+
+/** 검색에 노출할 조합 (20개 — 마당+식물재배기 조합은 화면에서 고를 수 없어 뺀다) */
+export function indexableKitPaths(): { crop: CropId; method: MethodId; space: SpaceId }[] {
+  return allKitPaths().filter((p) => isSpaceAllowed(p.method, p.space));
+}
+
+/** 이 항목이 장보기 목록(필수 아니면 선택)에 들어가는 작물·재배 방식·공간 조합 수 */
+export function countCombosForItem(itemId: string): number {
+  return allKitPaths().filter((p) => {
+    const plan = planItemIds(p.crop, p.method, p.space);
+    return plan.required.includes(itemId) || plan.optional.includes(itemId);
+  }).length;
 }

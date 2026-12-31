@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSnapshot, getCategory, questionsByCategory, getDataStatus } from '@/lib/data';
-import { compactNumber, editionDateKo, formatScore, sourceTypeKo, weekLine } from '@/lib/format';
+import { compactNumber, editionDateKo, formatScore, panelLabel, sourceTypeKo, weekLine } from '@/lib/format';
 import { RankDeltaView } from '@/components/RankDeltaView';
 import { TopEntries } from '@/components/TopEntries';
 import { ArrowUpRight } from '@/components/Icons';
@@ -104,7 +104,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
             <p className="q-text" style={{ marginTop: 14 }}>
               <Link href={`/tool/${q.slug}`}>{q.text}</Link>
             </p>
-            <TopEntries entries={q.top} />
+            <TopEntries entries={q.top.slice(0, 3)} />
             <div className="q-foot">
               <a href={q.url} target="_blank" rel="noopener noreferrer">
                 GenRank.com 원문 <ArrowUpRight />
@@ -153,7 +153,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         </div>
         <p className="small muted" style={{ marginTop: 8 }}>
           표의 숫자는 GenRank.com 점수에 들어가는 가중치와 다른 원시 카운트(언급 답변 수)입니다. 측정 패널:{' '}
-          {snapshot.panel.map((p) => `${p.name}(${p.detail}) ${Math.round(p.weight * 100)}%`).join(' · ')}
+          {snapshot.panel.map((p) => `${panelLabel(p)} ${Math.round(p.weight * 100)}%`).join(' · ')}
         </p>
       </section>
 

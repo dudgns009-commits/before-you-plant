@@ -401,6 +401,10 @@ p {
   font-weight: 500;
   color: var(--ink-soft);
 }
+.choice[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .choice[aria-pressed='true'] {
   background: var(--soil);
   color: var(--paper);
@@ -946,8 +950,11 @@ table.matrix td.zero {
 
 /* ---------- mobile tweaks ---------- */
 @media (max-width: 520px) {
+  .tab {
+    padding: 6px 5px;
+  }
   .tab .tab-label {
-    font-size: 14px;
+    font-size: 13.5px;
   }
   .toplist li {
     grid-template-columns: 20px 1fr auto;
