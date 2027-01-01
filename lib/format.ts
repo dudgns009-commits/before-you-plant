@@ -1,6 +1,11 @@
-import type { PanelModel, RankDelta, Snapshot } from './types';
+import type { PanelModel, Question, RankDelta, Snapshot } from './types';
 
 export const GENRANK_ORIGIN = 'https://www.genrank.com';
+
+/** 이번 주 순위가 실려 있는 질문인지. 새로 열려 아직 첫 측정 전인 질문은 top 이 비어 있다. */
+export function hasRanks(q: Pick<Question, 'top'>): boolean {
+  return q.top.length > 0;
+}
 
 /** GenRank.com 브랜드(엔티티) 페이지 주소. 공개 페이지의 /ko-kr/e/<slug> 형식을 따른다. */
 export function entityUrl(slug: string): string {

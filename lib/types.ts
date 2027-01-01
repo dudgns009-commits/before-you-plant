@@ -27,6 +27,9 @@ export interface Question {
   /** 'public_question_url_verified_api_pending' = 공개 질문 URL 에서 확인, API 첫 호출로 재확인 필요 */
   slug_status: string;
   top: QuestionTopEntry[];
+  /** 이 질문을 측정한 주의 시작일(YYYY-MM-DD). 새로 열려 아직 측정 전인 질문은 null 이고 top 이 빈다. */
+  week_start?: string | null;
+  methodology_version?: string | null;
 }
 
 export interface CategoryLeader {

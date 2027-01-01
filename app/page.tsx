@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Wizard } from '@/components/Wizard';
 import { getSnapshot, listQuestions, listCategories } from '@/lib/data';
-import { editionDateKo, formatScore } from '@/lib/format';
+import { editionDateKo, formatScore, hasRanks } from '@/lib/format';
 import { SITE, pageMetadata, absoluteUrl } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -41,7 +41,7 @@ export default function HomePage() {
   const listLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'GenRank.com 원예 질문 12개',
+    name: `GenRank.com 원예 질문 ${questions.length}개`,
     numberOfItems: questions.length,
     itemListElement: questions.map((q, i) => ({
       '@type': 'ListItem',
@@ -54,7 +54,7 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <p className="eyebrow">첫 재배 장보기 · GenRank.com 원예 질문 12개</p>
+        <p className="eyebrow">첫 재배 장보기 · GenRank.com 원예 질문 {questions.length}개</p>
         <h1>무엇을 기를까, 심기 전에.</h1>
         <p className="lede">{SITE.tagline}</p>
         <div className="hero-meta">
@@ -104,7 +104,8 @@ export default function HomePage() {
       <section className="section" aria-labelledby="questions-heading">
         <h2 id="questions-heading">원예 질문 {questions.length}개</h2>
         <p className="section-sub">
-          장보기에 쓰는 GenRank.com 원예 질문이에요. 누르면 이번 주 상위 브랜드를 봅니다.
+          두 원예 분류의 GenRank.com 질문이에요. 누르면 그 질문의 이번 주 상위 브랜드를 봅니다. 아직 첫 측정 전인 질문은
+          &lsquo;첫 측정 전&rsquo;으로 표시해요.
         </p>
         {categories.map((c) => (
           <div key={c.key} style={{ marginTop: 22 }}>
@@ -122,10 +123,12 @@ export default function HomePage() {
                       <Link href={`/tool/${q.slug}`} style={{ fontWeight: 700, color: 'var(--soil)' }}>
                         {q.text}
                       </Link>
-                      {q.top[0] && (
+                      {hasRanks(q) ? (
                         <span className="small muted">
                           {q.top[0].name} <span className="tnum">{formatScore(q.top[0].score)}</span>
                         </span>
+                      ) : (
+                        <span className="small muted">첫 측정 전</span>
                       )}
                     </div>
                   </li>

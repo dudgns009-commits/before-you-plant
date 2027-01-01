@@ -4,7 +4,7 @@
 
 **무엇을 기를지 고르면, AI 6곳이 추천한 원예 도구만 장바구니에 남습니다.**
 
-작물 · 재배 방식 · 공간 · 이미 가진 도구 네 가지만 고르면, GenRank.com이 매주 AI 서비스 6곳에 물어본 **원예 질문 12개**의 답으로
+작물 · 재배 방식 · 공간 · 이미 가진 도구 네 가지만 고르면, GenRank.com이 매주 AI 서비스 6곳에 물어본 **원예 질문 13개**의 답으로
 **이번 주 첫 장보기 체크리스트**를 만들어 주는 모바일 중심 SSR 웹앱입니다.
 
 - **1단계 "무엇을 기를까요?"** 는 키우는 대상만 묻습니다 — 상추 · 방울토마토 · 허브 · 관엽식물.
@@ -14,7 +14,7 @@
 - 출품: **GenRank.com 개발·영상 공모전 2027 — 개발 트랙** (마감 2027-01-11 23:59 KST)
 - 데이터 출처: **GenRank.com** (API v2, 문서 2.12.0) · 화면·카드·문서 모든 곳에 `출처: GenRank.com`
 - 현재 저장소 상태: 공개 저장소 + Vercel 배포(`https://before-you-plant.vercel.app`) · 스냅샷은 **공식 API v2 응답**(2026-53주,
-  2026-12-31 갱신) · 공모전 제출 전 단계. API 키가 없어도 저장된 주간 스냅샷(`data/snapshots/2026-53/snapshot.json`)으로 그대로 동작합니다.
+  2027-01-01 갱신) · 공모전 제출 전 단계. API 키가 없어도 저장된 주간 스냅샷(`data/snapshots/2026-53/snapshot.json`)으로 그대로 동작합니다.
 
 ---
 
@@ -68,9 +68,9 @@ npm run refresh          # GENRANK_API_KEY 가 있을 때만: GenRank.com API v2
 
 | 주소 | 렌더 | 내용 |
 |---|---|---|
-| `/` | 정적(SSR) | 첫 화면 한 줄 소개 + **4탭 위저드**(무엇을 → 어떻게 → 어디서 → 이미 가진 도구) + 이번 주 측정 요약 + 질문 12개 목록 |
+| `/` | 정적(SSR) | 첫 화면 한 줄 소개 + **4탭 위저드**(무엇을 → 어떻게 → 어디서 → 이미 가진 도구) + 이번 주 측정 요약 + 질문 13개 목록 |
 | `/kit/[crop]/[method]/[space]?have=…&budget=1` | SSG(24조합) | **이번 주 첫 장보기 영수증**: 단계별 항목 4~6칸, GenRank.com 질문·상위 3개·순위 변화(이력이 있을 때)·측정 주·원문 링크, 이미 있어요(접힘), 다음에 볼 질문, 인용 출처, 카드 저장/공유. `method` 는 `soil`(화분·흙) 또는 `grower`(식물재배기) |
-| `/tool/[slug]` | SSG | 질문별 페이지(12개): 상위 브랜드, 전주 대비, 이 질문이 쓰이는 장보기 항목, 인용 출처, 같은 분류 다른 질문, JSON-LD(ItemList·FAQPage) |
+| `/tool/[slug]` | SSG | 질문별 페이지(13개): 상위 브랜드, 전주 대비, 이 질문이 쓰이는 장보기 항목, 인용 출처, 같은 분류 다른 질문, JSON-LD(ItemList·FAQPage) · 첫 측정 전 질문은 순위 대신 안내 |
 | `/c/[key]` | SSG | 분류 페이지(2개: `products-home-garden` 정원 및 원예용품, `animals-plants` 식물 및 가드닝): 상위 10개 브랜드, 질문별 상위 3개, **AI 서비스별 언급 표**, 자주 인용된 출처 |
 | `/brand/[slug]` | SSR | 브랜드 프로필(스냅샷 질문 상위 10개에 나온 101개 브랜드): 질문별 순위·점수·순위 변화, 분류 순위, AI 서비스별 언급 수, GenRank.com 원문 링크 |
 | `/card/[crop]/[method]/[space]` | SSG(24조합) | 공유 카드 페이지 + `…/image` (1200×630 PNG, `next/og`) |
@@ -84,7 +84,7 @@ npm run refresh          # GENRANK_API_KEY 가 있을 때만: GenRank.com API v2
 같은 작물이라도 방식이 바뀌면 목록이 바뀌고(화분·흙이면 분갈이 흙, 식물재배기면 식물재배기), 공간이 바뀌면 질문이 바뀝니다(마당이면 호스릴·텃밭 용품, 베란다·실내는 분갈이 흙과 물조리개 기준의 물주기).
 예전 2칸 주소(`/kit/lettuce/balcony` 등)와 `grower` 작물 주소는 `next.config.mjs` 의 redirect 로 새 주소로 이어집니다.
 
-### 원예 질문 12개 ↔ 장보기 항목 매핑
+### 원예 질문 13개 ↔ 장보기 항목 매핑
 
 | 질문 슬러그 | 질문 원문 | 장보기 단계 |
 |---|---|---|
@@ -100,10 +100,18 @@ npm run refresh          # GENRANK_API_KEY 가 있을 때만: GenRank.com API v2
 | `plants-indoor-air-quality-ko` | 실내 공기질에 가장 좋은 식물은? | 장보기 매핑 없음(질문·`/tool` 에만) |
 | `plants-best-general-3` | 거실에 두기 좋은 큰 식물 뭐 있어? | 식물 고르기 |
 | `plants-best-general-2` | 개업 선물로 좋은 식물 추천해 줘 | 선물 |
+| `balcony-garden-vegetables` | 베란다 텃밭에서 키우기 좋은 채소 뭐 있어? | 씨앗·모종(베란다·화분·흙 + 상추·방울토마토·허브, 선택) — 첫 측정 전에는 목록에서 숨김 |
 
-매핑 규칙은 `lib/kit.ts` 의 `planItemIds(작물, 재배 방식, 공간)` 에 있습니다. 질문 슬러그 12개는 공식 API v2 응답과
-대조를 마쳤습니다(`slug_status: api_verified`). 12개 가운데 11개를 장보기 항목으로 쓰고, 공기질 질문(`plants-indoor-air-quality-ko`)은
+매핑 규칙은 `lib/kit.ts` 의 `planItemIds(작물, 재배 방식, 공간)` 에 있습니다. 질문 슬러그 13개는 공식 API v2 응답과
+대조를 마쳤습니다(`slug_status: api_verified`). 13개 가운데 12개를 장보기 항목으로 매핑했습니다 — 이번 주 집계가 있는 질문 11개 +
+2026-53에 새로 열린 `balcony-garden-vegetables` 1개. 공기질 질문(`plants-indoor-air-quality-ko`)은
 공기정화 효과가 실내에서는 크지 않아 장보기 목록에 넣지 않습니다(질문 목록과 `/tool` 페이지에만).
+
+- **측정 전 새 질문(`balcony-garden-vegetables`)**: 질문이 "베란다 텃밭에서 키우기 좋은 채소"라서 **베란다 + 화분·흙 + 상추·방울토마토·허브**
+  3조합에만 &lsquo;선택&rsquo; 항목(`씨앗·모종` — 베란다 텃밭 채소)으로 매핑했습니다. 관엽식물(식용이 아님)·실내·마당·식물재배기(텃밭이 아닌 기계)에는
+  붙이지 않습니다. 2027-01-01 API 기준 이 질문은 `weeks_measured: 0`(결과 `week_start: null`, `top: []`)이라, `lib/kit.ts` 의
+  `pendingUntilMeasured` 규칙으로 **첫 측정이 들어와 `top.length > 0` 이 되기 전까지는 장보기 목록에서 숨깁니다**(`/tool/balcony-garden-vegetables`·
+  `/c/animals-plants`·홈 질문 목록에는 &lsquo;첫 측정 전&rsquo;으로 표시). 다음 `npm run refresh` 에서 순위가 채워지면 별도 수정 없이 그 주부터 자동으로 붙습니다.
 
 - **식물재배기**: 분갈이 흙·호스릴·분무기 대신 식물재배기(필수)와 양액으로 쓰는 액체 비료·전정가위가 붙고, 관엽식물은 식물재배기에
   맞는 종을 고르도록 `키우기 쉬운 실내 식물` 이 함께 필수입니다. 방울토마토·관엽식물·허브를 식물재배기로 고르면 종별 주의 문구(햇빛·수분·식물재배기 적합성)가 결과 화면 위에 붙습니다.
@@ -123,23 +131,23 @@ scripts/refresh.mjs                       → API v2 → 스냅샷 갱신 (주 1
 scripts/check-snapshot.mjs                → 스냅샷 검사
 ```
 
-- **지금 파일은 `source: "api"`** — 2026-12-31 `npm run refresh` 가 공식 API v2 응답으로 만든 2026-53주 스냅샷입니다
-  (2026-12-27 에디션 · 방법론 v7.3 · 질문 12개 · 분류 2개). 이전 2026-52주 스냅샷(2026-12-25 생성, 2026-12-20 에디션 · v7.2)은
+- **지금 파일은 `source: "api"`** — 2027-01-01 `npm run refresh` 가 공식 API v2 응답으로 만든 2026-53주 스냅샷입니다
+  (2026-12-27 에디션 · 방법론 v7.3 · 질문 13개(집계 12 · 첫 측정 전 1) · 분류 2개). 이전 2026-52주 스냅샷(2026-12-25 생성, 2026-12-20 에디션 · v7.2)은
   `data/snapshots/2026-52/` 에 그대로 남아 있습니다. 질문별 상위 브랜드·점수는 API 원시 카운트(`cells_4w`)를 모델 가중치로 정렬한 자체 계산값이고(스냅샷 `score_basis` 와
   `/about` 에 표기), 분류 순위 `leaders` 는 API `rankings` 공식 값입니다.
 - **질문별 `previous_rank` 도 이 갱신부터 채워졌습니다** (상위 10개 120칸 가운데 89칸). API 는 최근 실행의 질문 이력을 모델별 점(`model_id` 있음)으로
   주고 `model_id: null` 교차 모델 점은 오래된 실행에만 남기 때문에, `scripts/refresh.mjs` 는 교차 모델 점이 있으면 그대로 쓰고 없으면 모델별 점을
   우리 순위와 같은 규칙(모델 가중치×언급, 동점은 가중 평균 순위)으로 합산해 직전 주 순위를 만듭니다. 이력이 없는 브랜드에는 변화를 표시하지 않습니다.
-  참고: 2026-53 API 분류에 새 활성 질문 `balcony-garden-vegetables`(베란다 텃밭에서 키우기 좋은 채소 뭐 있어?)가 추가되어 식물 및 가드닝 분류 질문 수가 5개로
-  조회되지만, 장보기 매핑은 기존 질문 12개 기준 그대로입니다.
+  참고: 2026-53 API 분류에 새로 열린 활성 질문 `balcony-garden-vegetables`(베란다 텃밭에서 키우기 좋은 채소 뭐 있어?)까지 13번째로 싣습니다.
+  이 질문은 2027-01-01 기준 `weeks_measured: 0` 으로 아직 측정 전(`top: []`, `week_start: null`)이라 장보기 목록에서는 숨겨 두고, 첫 측정이 들어오면 자동으로 붙습니다.
 - **주 1회 갱신 원칙**: `scripts/refresh.mjs` 는 `/runs?language=ko&scope=national` 이 `completed` 인 가장 최근 주를 찾아,
   그 주의 분류·질문·인용·매트릭스만 새 스냅샷으로 씁니다. 새 주가 확정되지 않았으면 기존 스냅샷을 유지합니다.
 - **한도 대응**: 대회 등록 키 30/분 · 1,000/일 · 10,000/월(일요일은 기본 한도). 스크립트는 요청 사이 2.2초를 쉬고,
   429/503 은 `Retry-After`(본문 `retry_after_seconds`)만큼 기다렸다가 다시 보냅니다. `/questions/results` 는 질문 하나를 1건으로
-  셉니다(질문 12개 = 12건).
+  셉니다(질문 13개 = 13건, 첫 측정 전 질문은 결과가 비어 돌아와도 1건).
 - **갱신 실행**(배포 후): 로컬에서 `GENRANK_API_KEY=… npm run refresh` → 바뀐 `data/snapshots/**` 를 커밋하거나,
   Vercel Cron(또는 GitHub Actions cron)에서 스크립트를 돌리고 결과를 커밋합니다. 키는 배포 환경변수에만 둡니다.
-- **오류 상태**: 질문이 스냅샷에 없으면 "이 질문은 이번 주 공개되지 않았어요" + 같은 분류의 다른 질문 안내(`QuestionDataBlock`),
+- **오류 상태**: 질문이 스냅샷에 없으면 "이 질문은 이번 주 공개되지 않았어요" + 같은 분류의 다른 질문 안내(`QuestionDataBlock`), 질문이 있지만 아직 첫 측정 전이면 &lsquo;아직 첫 측정 전&rsquo; 안내(질문 블록·`/tool`·`/c`·홈),
   API 오류는 `lib/genrank.ts` 가 `{ ok:false, error:{ code, message, retryAfterSeconds } }` 로 돌려주고 화면은 직전 스냅샷으로 계속
   동작합니다(하단에 "지난 측정 기준" 표기).
 
@@ -151,7 +159,7 @@ scripts/check-snapshot.mjs                → 스냅샷 검사
 | `/methodology`, `/models?scope=national` | 방법론 버전, 측정 패널 6곳·가중치 |
 | `/categories/{key}` | 분류 이름·질문 수·브랜드 수 |
 | `/categories/{key}/questions?limit=200` | 질문 슬러그·원문 대조 |
-| `/questions/results?slugs=…` | 질문 12개 결과 일괄(원시 카운트 `cells_4w`) |
+| `/questions/results?slugs=…` | 질문 13개 결과 일괄(원시 카운트 `cells_4w`) |
 | `/questions/{slug}/history?weeks=2` | 직전 주 순위(전주 대비) |
 | `/categories/{key}/rankings?week=&limit=10` | 분류 상위 10개·`previous_rank` |
 | `/categories/{key}/citations?week=&limit=10&urls=0` | 자주 인용된 출처 |
@@ -192,7 +200,7 @@ Questions 3(`/questions/{slug}/results`, `/{slug}/history`, `/questions/results`
 - 표현 규칙: **"AI 서비스 6곳의 답에서 브랜드가 언급된 순서"** 로만 적고, 품질·판매 순위처럼 말하지 않습니다. 점수 옆에
   "같은 질문·같은 주 안에서만 비교"를 붙입니다.
 - API 키는 저장소·화면·로그·스냅샷 어디에도 남기지 않습니다(`redactKey()` 로 오류 메시지에서도 지움).
-- GenRank.com 지수 전체를 다시 배포하지 않습니다 — 원예 질문 12개와 상위 브랜드만 보여 주고 나머지는 원문 링크로 안내합니다.
+- GenRank.com 지수 전체를 다시 배포하지 않습니다 — 원예 질문 13개와 상위 브랜드만 보여 주고 나머지는 원문 링크로 안내합니다.
 - AI 도구 활용 범위와 오픈소스 라이브러리·글꼴 출처: **[SOURCES_AND_AI.md](./SOURCES_AND_AI.md)**
 
 ---
@@ -209,7 +217,7 @@ before-you-plant/
 ├── app/
 │   ├── layout.tsx  globals.css  page.tsx  about/page.tsx  not-found.tsx
 │   ├── kit/[crop]/[method]/[space]/page.tsx          장보기 결과(SSG 24조합)
-│   ├── tool/[slug]/page.tsx                 질문 페이지 12개
+│   ├── tool/[slug]/page.tsx                 질문 페이지 13개
 │   ├── c/[key]/page.tsx                     분류 페이지 2개
 │   ├── brand/[slug]/page.tsx                브랜드 프로필(SSR)
 │   ├── card/[crop]/[method]/[space]/page.tsx         공유 카드 페이지
@@ -230,8 +238,8 @@ before-you-plant/
 
 1. ~~`GENRANK_API_KEY` → `npm run refresh` → `source: "api"` 스냅샷 생성~~ (2026-12-25 완료 → 2026-12-31 2026-53주로 갱신, `data/snapshots/2026-53/snapshot.json`).
    새 주가 확정될 때마다 같은 명령으로 스냅샷을 바꾸고 `npm run check:snapshot`.
-2. ~~질문 슬러그 12개 API 대조~~ (완료 — `slug_status: api_verified`). ~~질문별 전주 대비 순위~~ — `scripts/refresh.mjs` 가 `/questions/{slug}/history` 의
+2. ~~질문 슬러그 12개 API 대조~~ (완료 — `slug_status: api_verified`, 지금은 13개). ~~질문별 전주 대비 순위~~ — `scripts/refresh.mjs` 가 `/questions/{slug}/history` 의
    모델별 점을 합산하도록 수정(2026-12-31)했고, 이 갱신(2026-53)에서 `previous_rank` 가 채워지며 ▲▼ 동작을 확인했습니다.
 3. ~~`NEXT_PUBLIC_SITE_URL` 을 배포 주소로 넣고 배포~~ (완료 — 기본값 `https://before-you-plant.vercel.app`).
-4. (선택) 2026-53에 새로 열린 `balcony-garden-vegetables` 질문을 장보기 매핑에 넣을지 검토.
+4. ~~(선택) 2026-53에 새로 열린 `balcony-garden-vegetables` 질문을 장보기 매핑에 넣을지 검토~~ (완료 2027-01-01 — 베란다·화분·흙의 상추·방울토마토·허브 3조합에 &lsquo;선택&rsquo; 항목으로 매핑, 첫 측정 전에는 목록에서 숨기고 순위가 들어오면 자동 노출).
 5. 시연 영상(`demo-video-script.md`) 녹화·업로드, 1차 제출 → 1차 점수·심사평 확인 후 보완.

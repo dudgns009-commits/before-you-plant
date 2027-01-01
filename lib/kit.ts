@@ -1,4 +1,5 @@
 import type { Question, Snapshot } from './types';
+import { hasRanks } from './format';
 
 /**
  * 「심기 전에」의 원예 룰.
@@ -100,9 +101,19 @@ export interface ItemTemplate {
   questionSlug: string;
   /** 이 도구를 이미 가지고 있으면 장보기 목록에서 '이미 있어요'로 접는다 */
   tool?: ToolId;
+  /**
+   * 질문이 아직 첫 측정 전(top 이 빈 상태)이면 장보기 목록에 띄우지 않는다.
+   * 매핑은 그대로 두어, GenRank.com 측정이 들어와 top 이 채워지면 별도 수정 없이 그 주부터 목록에 붙는다.
+   */
+  pendingUntilMeasured?: boolean;
 }
 
-/** 12개 원예 질문 가운데 11개를 장보기 항목으로 매핑한다. 공기질 질문은 참고 목록에만 두고 장보기에는 넣지 않는다. */
+/**
+ * 13개 원예 질문 가운데 12개를 장보기 항목으로 매핑한다.
+ * - 공기질 질문은 참고 목록에만 두고 장보기에는 넣지 않는다.
+ * - 새 질문 `balcony-garden-vegetables`는 베란다 화분·흙의 식용 작물(상추·방울토마토·허브)에만 붙인다.
+ *   아직 첫 측정 전(top 이 빔)이면 `pendingUntilMeasured`로 장보기 목록에서 숨기고, 측정이 들어오면 그대로 순위와 함께 붙는다.
+ */
 export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
   soil: {
     id: 'soil',
@@ -187,6 +198,14 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     why: '남에게 들이는 식물이면 뜻이 좋은 이름과 관리 난이도를 먼저 봅니다.',
     questionSlug: 'plants-best-general-2',
   },
+  balconyVeg: {
+    id: 'balconyVeg',
+    stage: '씨앗·모종',
+    title: '베란다 텃밭 채소',
+    why: '베란다에서 잘 자라는 채소부터 고르면 화분 크기와 햇빛 자리, 물 주기 계획을 세우기 쉬워요.',
+    questionSlug: 'balcony-garden-vegetables',
+    pendingUntilMeasured: true,
+  },
 };
 
 /** 작물 · 재배 방식 · 공간 → 필수/선택 항목 id (기획안 3-4 매핑 표를 코드로 옮긴 것) */
@@ -228,17 +247,19 @@ export function planItemIds(
   }
 
   // 베란다·실내 화분 키우기
+  // 베란다 화분·흙의 식용 작물에만 '베란다 텃밭 채소'를 선택으로 붙인다(관엽식물·실내·마당·재배기는 제외).
+  const balconyEdible = space === 'balcony' ? ['balconyVeg'] : [];
   switch (crop) {
     case 'lettuce':
       // 기본 물 주기는 물조리개. 압축 분무기는 잎에 뿌리는 선택 도구라 필수에서 내렸다.
-      return { required: ['soil', 'shears'], optional: ['sprayer', 'budget'] };
+      return { required: ['soil', 'shears'], optional: [...balconyEdible, 'sprayer', 'budget'] };
     case 'tomato':
       return {
         required: ['soil', 'shears', 'fertilizer'],
-        optional: ['sprayer', 'supply', 'budget'],
+        optional: [...balconyEdible, 'sprayer', 'supply', 'budget'],
       };
     case 'herb':
-      return { required: ['soil', 'shears'], optional: ['sprayer', 'fertilizer', 'budget'] };
+      return { required: ['soil', 'shears'], optional: [...balconyEdible, 'sprayer', 'fertilizer', 'budget'] };
     case 'foliage':
       if (space === 'indoor') {
         return {
@@ -257,6 +278,7 @@ export function planItemIds(
 }
 
 const STAGE_ORDER = [
+  '씨앗·모종',
   '식물 고르기',
   '재배기',
   '흙',
@@ -400,7 +422,16 @@ export function buildKit(
   const candidates: KitItem[] = [];
   const extras: KitItem[] = [];
 
+  // 아직 첫 측정 전인 질문에 기댄 항목(예: 새로 열린 베란다 텃밭 채소)은 그 주 목록에서 숨긴다.
+  const awaitingFirstMeasure = (id: string) => {
+    const tpl = ITEM_TEMPLATES[id];
+    if (!tpl.pendingUntilMeasured) return false;
+    const q = snapshot.questions[tpl.questionSlug];
+    return !q || !hasRanks(q);
+  };
+
   for (const id of orderedRequired) {
+    if (awaitingFirstMeasure(id)) continue;
     const item = toKitItem(id, true, snapshot);
     if (item.tool && have.includes(item.tool)) {
       alreadyHave.push(item);
@@ -409,6 +440,7 @@ export function buildKit(
     }
   }
   for (const id of orderedOptional) {
+    if (awaitingFirstMeasure(id)) continue;
     const item = toKitItem(id, false, snapshot);
     if (item.tool && have.includes(item.tool)) {
       alreadyHave.push(item);

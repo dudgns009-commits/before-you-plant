@@ -2,8 +2,8 @@
   "schema": "genrank-kit-snapshot@1",
   "source": "api",
   "source_note": "GenRank.com API v2(문서 2.12.0)에서 scripts/refresh.mjs 가 만든 주간 스냅샷입니다. 질문별 상위 브랜드 점수(score)는 API 원시 카운트(cells_4w)로 계산한 자체 정렬입니다 — GenRank.com 공개 질문 점수와 다를 수 있고, 분류 순위(leaders)는 API rankings 의 공식 값입니다.",
-  "verified_at": "2026-12-31",
-  "generated_at": "2026-12-31T09:01:16.676Z",
+  "verified_at": "2027-01-01",
+  "generated_at": "2027-01-01T02:56:05.707Z",
   "language": "ko",
   "week_start": "2026-12-27",
   "previous_week_start": "2026-12-20",
@@ -1715,6 +1715,18 @@
       "score_basis": "api_cells_4w_weighted_mentions (자체 계산: Σ 모델 가중치×언급 수, 동점은 평균 순위)",
       "week_start": "2026-12-27",
       "methodology_version": "7.3"
+    },
+    "balcony-garden-vegetables": {
+      "slug": "balcony-garden-vegetables",
+      "text": "베란다 텃밭에서 키우기 좋은 채소 뭐 있어?",
+      "category_key": "animals-plants",
+      "url": "https://www.genrank.com/ko-kr/q/balcony-garden-vegetables",
+      "status": "active",
+      "slug_status": "api_verified",
+      "top": [],
+      "score_basis": "api_cells_4w_weighted_mentions (자체 계산: Σ 모델 가중치×언급 수, 동점은 평균 순위)",
+      "week_start": null,
+      "methodology_version": null
     }
   },
   "notes": [

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSnapshot, getCategory, questionsByCategory } from '@/lib/data';
-import { compactNumber, editionDateKo, formatScore, panelLabel, sourceTypeKo, weekShort } from '@/lib/format';
+import { compactNumber, editionDateKo, formatScore, hasRanks, panelLabel, sourceTypeKo, weekShort } from '@/lib/format';
 import { RankDeltaView } from '@/components/RankDeltaView';
 import { TopEntries } from '@/components/TopEntries';
 import { ArrowUpRight } from '@/components/Icons';
@@ -99,7 +99,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
       <section className="section" aria-labelledby="questions-heading">
         <h2 id="questions-heading">장보기에 읽는 질문 {questions.length}개</h2>
         <p className="section-sub">
-          분류 전체 질문 {c.questions_count}개 가운데 장보기 매핑에 쓰는 질문입니다. 누르면 그 질문만의 상위 브랜드와 측정 주,
+          분류 전체 질문 {c.questions_count}개 가운데 &lsquo;심기 전에&rsquo;가 읽는 질문입니다. 누르면 그 질문만의 상위 브랜드와 측정 주,
           GenRank.com 원문을 봅니다.
         </p>
         {questions.map((q) => (
@@ -107,12 +107,18 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
             <p className="q-text" style={{ marginTop: 14 }}>
               <Link href={`/tool/${q.slug}`}>{q.text}</Link>
             </p>
-            <TopEntries entries={q.top.slice(0, 3)} />
+            {hasRanks(q) ? (
+              <TopEntries entries={q.top.slice(0, 3)} />
+            ) : (
+              <p className="muted small" style={{ marginTop: 6 }}>
+                아직 첫 측정 전이에요. 측정이 시작되면 상위 순위가 여기에 붙습니다.
+              </p>
+            )}
             <div className="q-foot">
               <a href={q.url} target="_blank" rel="noopener noreferrer">
                 GenRank.com 원문 <ArrowUpRight />
               </a>
-              <span className="week-note">{weekShort(snapshot)}</span>
+              <span className="week-note">{hasRanks(q) ? weekShort(snapshot) : '첫 측정 전'}</span>
             </div>
           </div>
         ))}

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Question, Snapshot } from '@/lib/types';
-import { questionUrl, weekShort } from '@/lib/format';
+import { hasRanks, questionUrl, weekShort } from '@/lib/format';
 import { TopEntries } from './TopEntries';
 import { ArrowUpRight } from './Icons';
 
@@ -32,12 +32,16 @@ export function QuestionDataBlock({ question, snapshot, fallback }: Props) {
       <p className="q-text">
         <Link href={`/tool/${question.slug}`}>{question.text}</Link>
       </p>
-      <TopEntries entries={question.top.slice(0, 3)} />
+      {hasRanks(question) ? (
+        <TopEntries entries={question.top.slice(0, 3)} />
+      ) : (
+        <p className="muted small">아직 첫 측정 전이에요. GenRank.com이 이 질문을 측정하면 이번 주 순위가 여기에 붙어요.</p>
+      )}
       <div className="q-foot">
         <a href={question.url || questionUrl(question.slug)} target="_blank" rel="noopener noreferrer">
           GenRank.com에서 이 질문 보기 <ArrowUpRight />
         </a>
-        <span className="week-note">{weekShort(snapshot)}</span>
+        {hasRanks(question) && <span className="week-note">{weekShort(snapshot)}</span>}
       </div>
     </div>
   );

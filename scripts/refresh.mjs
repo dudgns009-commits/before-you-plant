@@ -18,7 +18,7 @@ const BASE = 'https://www.genrank.com/api/v2';
 const ROOT = process.cwd();
 const SNAPSHOT_DIR = path.join(ROOT, 'data', 'snapshots');
 
-/** 장보기에 쓰는 원예 질문 12개 (공개 질문 페이지에서 확인한 슬러그 — API 첫 응답으로 대조한다) */
+/** 장보기에 읽는 원예 질문 13개 — 두 원예 분류의 활성 질문 전부(정원 및 원예용품 8 + 식물 및 가드닝 5). API 질문 목록과 대조한다. */
 const QUESTION_SLUGS = [
   'home-garden-best-indoor-gardening',
   'home-garden-best-fertilizer-soil',
@@ -32,6 +32,8 @@ const QUESTION_SLUGS = [
   'houseplants-easiest-care-ko',
   'plants-best-general-2',
   'plants-best-general-3',
+  // 2026-53에 새로 열린 질문. 아직 측정 전(weeks_measured 0)이라 결과가 비어 있어도 목록에는 싣는다.
+  'balcony-garden-vegetables',
 ];
 const CATEGORY_KEYS = ['products-home-garden', 'animals-plants'];
 
@@ -235,7 +237,7 @@ async function main() {
     };
   }
 
-  // 질문 12개: 슬러그가 API 질문 목록에 있는지 대조
+  // 질문 13개: 슬러그가 API 질문 목록에 있는지 대조
   const available = [];
   for (const slug of QUESTION_SLUGS) {
     const catKey = CATEGORY_KEYS.find((k) => categories[k]._questions.some((q) => q.slug === slug));
@@ -253,13 +255,18 @@ async function main() {
   for (const info of available) {
     const result = bulkBySlug.get(info.slug);
     const top = result ? topFromQuestionResults(result, models).slice(0, 10) : [];
+    // 새로 열려 아직 한 번도 측정되지 않은 질문은 /questions/results 가 week_start·셀 없이 돌아온다.
+    // 그런 질문은 top 을 비우고 week_start·methodology_version 을 null 로 두어 '첫 측정 전'임을 스냅샷에 남긴다.
+    const measured = Boolean(result?.week_start);
     // 전주 대비: 질문 이력(2주)에서 직전 주 순위를 찾는다(교차 모델 점이 없으면 모델별 점을 합산).
     let prevMap = new Map();
-    try {
-      const hist = await api(`/questions/${info.slug}/history`, { weeks: 2 });
-      prevMap = previousRankMap(hist.points ?? [], weekStart, modelWeights);
-    } catch (e) {
-      console.warn(`[refresh] ${info.slug} 이력 조회 실패: ${e.message}`);
+    if (measured) {
+      try {
+        const hist = await api(`/questions/${info.slug}/history`, { weeks: 2 });
+        prevMap = previousRankMap(hist.points ?? [], weekStart, modelWeights);
+      } catch (e) {
+        console.warn(`[refresh] ${info.slug} 이력 조회 실패: ${e.message}`);
+      }
     }
     questions[info.slug] = {
       slug: info.slug,
@@ -268,16 +275,18 @@ async function main() {
       url: `https://www.genrank.com/ko-kr/q/${info.slug}`,
       status: result?.question?.status ?? 'active',
       slug_status: 'api_verified',
-      top: top.map((t, i) => ({
-        rank: i + 1,
-        name: t.name,
-        entity_slug: t.slug,
-        score: t.score,
-        previous_rank: prevMap.get(t.id) ?? null,
-      })),
+      top: measured
+        ? top.map((t, i) => ({
+            rank: i + 1,
+            name: t.name,
+            entity_slug: t.slug,
+            score: t.score,
+            previous_rank: prevMap.get(t.id) ?? null,
+          }))
+        : [],
       score_basis: 'api_cells_4w_weighted_mentions (자체 계산: Σ 모델 가중치×언급 수, 동점은 평균 순위)',
-      week_start: result?.week_start ?? weekStart,
-      methodology_version: result?.methodology_version ?? methodology.current?.version ?? null,
+      week_start: measured ? result.week_start : null,
+      methodology_version: measured ? result.methodology_version ?? methodology.current?.version ?? null : null,
     };
   }
 
@@ -322,7 +331,7 @@ async function main() {
     delete categories[key]._questions;
   }
 
-  // 질문 12개 중 API 에서 못 찾은 슬러그가 있으면 경고만 하고 스냅샷에는 있는 것만 싣는다.
+  // 질문 13개 중 API 에서 못 찾은 슬러그가 있으면 경고만 하고 스냅샷에는 있는 것만 싣는다.
   const covered = Object.keys(questions).length;
   if (covered < QUESTION_SLUGS.length) {
     console.warn(`[refresh] 질문 ${QUESTION_SLUGS.length}개 중 ${covered}개만 채웠습니다.`);

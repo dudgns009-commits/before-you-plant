@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSnapshot, getQuestion, getCategory, questionsByCategory, getDataStatus } from '@/lib/data';
 import { countCombosForItem, itemTemplatesForQuestion, allKitPaths } from '@/lib/kit';
-import { editionDateKo, formatScore, questionUrl } from '@/lib/format';
+import { editionDateKo, formatScore, hasRanks, questionUrl } from '@/lib/format';
 import { TopEntries } from '@/components/TopEntries';
 import { CitationList } from '@/components/CitationList';
 import { ArrowUpRight } from '@/components/Icons';
@@ -27,10 +27,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const top = q.top.slice(0, 3).map((t) => `${t.rank}위 ${t.name}`).join(', ');
   return pageMetadata({
     title: q.text,
-    description: `GenRank.com이 ${snapshot.week_label}(${editionDateKo(snapshot.edition_date)} 에디션)에 AI ${snapshot.panel.length}곳에 물어본 질문. 상위 브랜드: ${top}. 측정 주·방법론·원문 링크 포함.`,
+    description: hasRanks(q)
+      ? `GenRank.com이 ${snapshot.week_label}(${editionDateKo(snapshot.edition_date)} 에디션)에 AI ${snapshot.panel.length}곳에 물어본 질문. 상위 브랜드: ${top}. 측정 주·방법론·원문 링크 포함.`
+      : `GenRank.com이 ${snapshot.week_label}에 새로 올린 원예 질문. 아직 첫 측정 전이라 이번 주 순위는 없고, 측정이 시작되면 상위 순위가 붙습니다. 질문 원문·원문 링크 포함.`,
     path: `/tool/${q.slug}`,
     ogTitle: q.text,
-    ogSub: `${snapshot.week_label} · ${editionDateKo(snapshot.edition_date)} 측정 · GenRank.com`,
+    ogSub: hasRanks(q)
+      ? `${snapshot.week_label} · ${editionDateKo(snapshot.edition_date)} 측정 · GenRank.com`
+      : `${snapshot.week_label} · 첫 측정 전 · GenRank.com`,
     type: 'article',
   });
 }
@@ -45,6 +49,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
   const siblings = questionsByCategory(q.category_key).filter((s) => s.slug !== q.slug);
   const uses = itemTemplatesForQuestion(q.slug);
   const qHref = q.url || questionUrl(q.slug);
+  const measured = hasRanks(q);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -85,18 +90,31 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
       </p>
       <h1 style={{ marginTop: 6 }}>{q.text}</h1>
       <div className="hero-meta">
-        <span className="badge">
-          {snapshot.week_label} · {editionDateKo(snapshot.edition_date)} 측정
-        </span>
-        <span className="badge badge-soft">
-          AI 서비스 {snapshot.panel.length}곳 · 방법론 v{snapshot.methodology_version}
-        </span>
+        {measured ? (
+          <>
+            <span className="badge">
+              {snapshot.week_label} · {editionDateKo(snapshot.edition_date)} 측정
+            </span>
+            <span className="badge badge-soft">
+              AI 서비스 {snapshot.panel.length}곳 · 방법론 v{snapshot.methodology_version}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="badge">첫 측정 전</span>
+            <span className="badge badge-soft">AI 서비스 {snapshot.panel.length}곳 · GenRank.com</span>
+          </>
+        )}
       </div>
       <p className="lede" style={{ marginTop: 14 }}>
-        AI 서비스 {snapshot.panel.length}곳의 이번 주 답에서 이 질문에 브랜드가 가장 많이, 가장 앞서 언급된 순서예요.
+        {measured
+          ? `AI 서비스 ${snapshot.panel.length}곳의 이번 주 답에서 이 질문에 브랜드가 가장 많이, 가장 앞서 언급된 순서예요.`
+          : 'GenRank.com에 새로 올라온 원예 질문이에요. 아직 AI 서비스 답변을 측정하기 전이라 이번 주 순위는 없고, 측정이 시작되면 여기에 상위 순위가 붙습니다.'}
       </p>
       <p className="small muted" style={{ marginTop: 6 }}>
-        품질 순위나 판매 순위가 아닙니다. 점수는 같은 질문·같은 주 안에서만 비교합니다.
+        {measured
+          ? '품질 순위나 판매 순위가 아닙니다. 점수는 같은 질문·같은 주 안에서만 비교합니다.'
+          : '측정이 시작되면 품질·판매 순위가 아닌 ‘AI 답변에서 언급된 순서’로 붙습니다.'}
       </p>
 
       <section className="section" aria-labelledby="rank-heading">
@@ -104,18 +122,29 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
           이번 주 상위 브랜드
         </h2>
         <div className="receipt" style={{ marginTop: 8 }}>
-          <TopEntries entries={q.top} />
+          {measured ? (
+            <TopEntries entries={q.top} />
+          ) : (
+            <p className="muted small" style={{ padding: '14px 0' }}>
+              아직 첫 측정 전이에요. GenRank.com 주간 측정이 이 질문을 다루면 상위 순위가 여기에 붙습니다.
+            </p>
+          )}
         </div>
-        <p className="small muted" style={{ marginTop: 10 }}>
-          {status.mode === 'preview'
-            ? '지금은 공개 페이지에서 확인한 상위 브랜드를 싣습니다. API 키를 넣고 갱신하면 상위 10위까지 이 화면에 채워집니다.'
-            : q.top.some((t) => t.previous_rank !== null)
-              ? '상위 브랜드와 전주 대비 순위 변화입니다. 이력이 없는 브랜드는 변화를 표시하지 않습니다.'
-              : '지난주 순위 이력이 없어 이번 주는 순위 변화를 표시하지 않습니다.'}
-        </p>
+        {measured && (
+          <p className="small muted" style={{ marginTop: 10 }}>
+            {status.mode === 'preview'
+              ? '지금은 공개 페이지에서 확인한 상위 브랜드를 싣습니다. API 키를 넣고 갱신하면 상위 10위까지 이 화면에 채워집니다.'
+              : q.top.some((t) => t.previous_rank !== null)
+                ? '상위 브랜드와 전주 대비 순위 변화입니다. 이력이 없는 브랜드는 변화를 표시하지 않습니다.'
+                : '지난주 순위 이력이 없어 이번 주는 순위 변화를 표시하지 않습니다.'}
+          </p>
+        )}
         <p style={{ marginTop: 12 }}>
           <a href={qHref} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>
-            GenRank.com에서 이 질문 전체 보기 ({snapshot.week_label}) <ArrowUpRight style={{ verticalAlign: '-2px' }} />
+            {measured
+              ? `GenRank.com에서 이 질문 전체 보기 (${snapshot.week_label})`
+              : 'GenRank.com에서 이 질문 보기'}{' '}
+            <ArrowUpRight style={{ verticalAlign: '-2px' }} />
           </a>
         </p>
       </section>
@@ -131,7 +160,11 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
               <li key={u.id}>
                 <div className="row-between">
                   <span>
-                    <strong>{u.title}</strong> <span className="muted small">— {u.stage} · 조합 {countCombosForItem(u.id)}/{allKitPaths().length}개</span>
+                    <strong>{u.title}</strong>{' '}
+                    <span className="muted small">
+                      — {u.stage} · 조합 {countCombosForItem(u.id)}/{allKitPaths().length}개
+                      {!measured && u.pendingUntilMeasured ? ' · 첫 측정 전에는 목록에 안 띄워요' : ''}
+                    </span>
                   </span>
                   <Link href="/">내 장보기 만들기</Link>
                 </div>
@@ -178,8 +211,12 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         </section>
       )}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      {measured && (
+        <>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+        </>
+      )}
     </article>
   );
 }

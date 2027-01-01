@@ -46,14 +46,28 @@ for (const [key, c] of Object.entries(categories)) {
 
 const questions = snapshot.questions ?? {};
 const slugs = Object.keys(questions);
-need(slugs.length === 12, `질문은 12개여야 합니다 (현재 ${slugs.length})`);
+need(slugs.length === 13, `질문은 13개여야 합니다 (현재 ${slugs.length})`);
 const perCategory = {};
+let measuredCount = 0;
+let pendingCount = 0;
 for (const [slug, q] of Object.entries(questions)) {
   need(q.slug === slug, `질문 slug 불일치: ${slug}`);
   need(typeof q.text === 'string' && q.text.length > 3, `${slug} text 없음`);
   need(Boolean(categories[q.category_key]), `${slug} 의 category_key 가 없습니다`);
   need(q.url === `https://www.genrank.com/ko-kr/q/${slug}`, `${slug} url 형식 오류`);
-  need(Array.isArray(q.top) && q.top.length >= 3, `${slug} top 이 3개 미만입니다`);
+  need(Array.isArray(q.top), `${slug} top 이 배열이 아닙니다`);
+  const measured = q.top.length > 0;
+  if (measured) {
+    measuredCount += 1;
+    need(q.top.length >= 3, `${slug} top 이 3개 미만입니다`);
+    need(typeof q.week_start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(q.week_start), `${slug} week_start 없음`);
+    need(typeof q.methodology_version === 'string' && q.methodology_version.length > 0, `${slug} methodology_version 없음`);
+  } else {
+    // 새로 열려 아직 측정 전(weeks_measured 0)인 질문만 top 이 비어 있을 수 있고, week_start 는 null 이어야 한다.
+    pendingCount += 1;
+    need(q.status === 'active', `${slug} top 이 비었는데 active 질문이 아닙니다 (${q.status})`);
+    need(q.week_start === null, `${slug} top 이 비었는데 week_start 가 있습니다 (${q.week_start})`);
+  }
   perCategory[q.category_key] = (perCategory[q.category_key] ?? 0) + 1;
   q.top?.forEach((t, i) => {
     need(t.rank === i + 1, `${slug} top rank 순서 오류`);
@@ -64,7 +78,7 @@ for (const [slug, q] of Object.entries(questions)) {
   });
 }
 need(perCategory['products-home-garden'] === 8, `정원 및 원예용품 질문이 8개가 아닙니다 (${perCategory['products-home-garden']})`);
-need(perCategory['animals-plants'] === 4, `식물 및 가드닝 질문이 4개가 아닙니다 (${perCategory['animals-plants']})`);
+need(perCategory['animals-plants'] === 5, `식물 및 가드닝 질문이 5개가 아닙니다 (${perCategory['animals-plants']})`);
 
 if (snapshot.source === 'public_page_preview') {
   for (const [slug, q] of Object.entries(questions)) {
@@ -87,7 +101,7 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `[check-snapshot] OK — ${snapshot.week_label} (${snapshot.edition_date}, v${snapshot.methodology_version}), source=${snapshot.source}, 질문 ${slugs.length}개, 분류 ${Object.keys(categories).length}개, 브랜드 ${new Set(
+  `[check-snapshot] OK — ${snapshot.week_label} (${snapshot.edition_date}, v${snapshot.methodology_version}), source=${snapshot.source}, 질문 ${slugs.length}개(집계 ${measuredCount}·첫 측정 전 ${pendingCount}), 분류 ${Object.keys(categories).length}개, 브랜드 ${new Set(
     Object.values(questions).flatMap((q) => q.top.map((t) => t.entity_slug)),
   ).size}개`,
 );
